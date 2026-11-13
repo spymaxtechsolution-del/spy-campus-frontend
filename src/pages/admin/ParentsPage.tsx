@@ -1,0 +1,81 @@
+import * as React from "react";
+import { UserRound, Phone, Mail } from "lucide-react";
+import { PageHeader, EmptyState } from "@/components/shared/Shared";
+import { SearchBar, Pagination } from "@/components/shared/DataControls";
+import { Card } from "@/components/ui/card";
+import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/table";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { usePagination } from "@/hooks/usePagination";
+import { students } from "@/data/students";
+import { initials } from "@/lib/utils";
+
+const parents = students.map((s) => ({
+  id: `PAR-${s.id}`,
+  name: s.fatherName,
+  relation: "Father" as const,
+  phone: s.fatherPhone,
+  email: s.parentEmail,
+  studentName: s.name,
+  className: `${s.className}-${s.section}`,
+}));
+
+export default function ParentsPage() {
+  const [query, setQuery] = React.useState("");
+  const filtered = parents.filter(
+    (p) =>
+      query.trim().length === 0 ||
+      p.name.toLowerCase().includes(query.toLowerCase()) ||
+      p.studentName.toLowerCase().includes(query.toLowerCase())
+  );
+  const { page, setPage, pageCount, pageItems, totalItems, pageSize } = usePagination(filtered, 10);
+
+  return (
+    <div>
+      <PageHeader title="Parents" description="Directory of parent and guardian contacts linked to enrolled students." />
+      <Card>
+        <div className="border-b border-navy-100 p-4">
+          <SearchBar value={query} onChange={setQuery} placeholder="Search by parent or student name…" className="sm:max-w-sm" />
+        </div>
+        {filtered.length === 0 ? (
+          <EmptyState icon={UserRound} title="No parents found" />
+        ) : (
+          <>
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Parent</TableHead>
+                  <TableHead>Relation</TableHead>
+                  <TableHead>Student</TableHead>
+                  <TableHead>Class</TableHead>
+                  <TableHead>Contact</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {pageItems.map((p) => (
+                  <TableRow key={p.id}>
+                    <TableCell>
+                      <div className="flex items-center gap-3">
+                        <Avatar><AvatarFallback>{initials(p.name)}</AvatarFallback></Avatar>
+                        <span className="font-medium text-navy-900">{p.name}</span>
+                      </div>
+                    </TableCell>
+                    <TableCell>{p.relation}</TableCell>
+                    <TableCell>{p.studentName}</TableCell>
+                    <TableCell>{p.className}</TableCell>
+                    <TableCell>
+                      <div className="space-y-0.5 text-xs text-slate-500">
+                        <p className="flex items-center gap-1"><Phone className="h-3 w-3" /> {p.phone}</p>
+                        <p className="flex items-center gap-1"><Mail className="h-3 w-3" /> {p.email}</p>
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+            <Pagination page={page} pageCount={pageCount} onPageChange={setPage} totalItems={totalItems} pageSize={pageSize} />
+          </>
+        )}
+      </Card>
+    </div>
+  );
+}

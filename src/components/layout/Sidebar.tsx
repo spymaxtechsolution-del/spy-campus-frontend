@@ -1,0 +1,138 @@
+import { NavLink } from "react-router-dom";
+import {
+  LayoutDashboard, Users, GraduationCap, School, CalendarCheck, Wallet,
+  BookOpen, FileEdit, ClipboardList, Megaphone, Briefcase, Banknote,
+  UserRound, BarChart3, Settings, X, ShieldCheck, Receipt, Mail,
+} from "lucide-react";
+import { cn } from "@/lib/utils";
+import type { Role } from "@/types";
+import { useAdminLogo } from "@/hooks/useAdminLogo";
+
+interface NavItem {
+  label: string;
+  to: string;
+  icon: React.ElementType;
+}
+
+const adminNav: NavItem[] = [
+  { label: "Dashboard", to: "/admin", icon: LayoutDashboard },
+  { label: "Students", to: "/admin/students", icon: Users },
+  { label: "Teachers", to: "/admin/teachers", icon: GraduationCap },
+  { label: "Classes", to: "/admin/classes", icon: School },
+  { label: "Attendance", to: "/admin/attendance", icon: CalendarCheck },
+  { label: "Fees", to: "/admin/fees", icon: Wallet },
+  { label: "Reminder Mail", to: "/admin/reminder-mail", icon: Mail },
+  { label: "Homework", to: "/admin/homework", icon: BookOpen },
+  { label: "Examinations", to: "/admin/examinations", icon: FileEdit },
+  { label: "Results / Marks", to: "/admin/results", icon: ClipboardList },
+  { label: "Notice Board", to: "/admin/notices", icon: Megaphone },
+  { label: "Employees", to: "/admin/employees", icon: Briefcase },
+  { label: "Salary", to: "/admin/salary", icon: Banknote },
+  { label: "Parents", to: "/admin/parents", icon: UserRound },
+  { label: "Reports", to: "/admin/reports", icon: BarChart3 },
+  { label: "Settings", to: "/admin/settings", icon: Settings },
+  { label: "Profile", to: "/admin/profile", icon: UserRound },
+];
+
+const teacherNav: NavItem[] = [
+  { label: "Dashboard", to: "/teacher", icon: LayoutDashboard },
+  { label: "My Students", to: "/teacher/students", icon: Users },
+  { label: "Attendance", to: "/teacher/attendance", icon: CalendarCheck },
+  { label: "Marks / Results", to: "/teacher/marks", icon: ClipboardList },
+  { label: "Homework", to: "/teacher/homework", icon: BookOpen },
+  { label: "Exams", to: "/teacher/exams", icon: FileEdit },
+  { label: "Notice Board", to: "/teacher/notices", icon: Megaphone },
+  { label: "Profile", to: "/teacher/profile", icon: UserRound },
+];
+
+const studentNav: NavItem[] = [
+  { label: "Dashboard", to: "/student", icon: LayoutDashboard },
+  { label: "Attendance", to: "/student/attendance", icon: CalendarCheck },
+  { label: "Homework", to: "/student/homework", icon: BookOpen },
+  { label: "Results", to: "/student/results", icon: ClipboardList },
+  { label: "Fee Status", to: "/student/fees", icon: Receipt },
+  { label: "Notice Board", to: "/student/notices", icon: Megaphone },
+  { label: "Exams", to: "/student/exams", icon: FileEdit },
+  { label: "Profile", to: "/student/profile", icon: UserRound },
+];
+
+const NAV: Record<Role, NavItem[]> = { admin: adminNav, teacher: teacherNav, student: studentNav };
+
+export function Sidebar({
+  role,
+  open,
+  onClose,
+}: {
+  role: Role;
+  open: boolean;
+  onClose: () => void;
+}) {
+  const items = NAV[role];
+  const { logoUrl } = useAdminLogo();
+
+  return (
+    <>
+      {open && (
+        <div className="fixed inset-0 z-40 bg-navy-950/40 lg:hidden" onClick={onClose} aria-hidden />
+      )}
+      <aside
+        className={cn(
+          "fixed inset-y-0 left-0 z-50 flex w-64 flex-col bg-navy-900 text-navy-100 transition-transform duration-200 lg:sticky lg:top-0 lg:h-screen lg:shrink-0 lg:translate-x-0",
+          open ? "translate-x-0" : "-translate-x-full"
+        )}
+      >
+        <div className="flex items-center justify-between gap-2 px-5 py-5">
+          <div className="flex items-center gap-2.5">
+            {logoUrl ? (
+              <div className="flex h-9 w-9 items-center justify-center rounded-lg overflow-hidden bg-white/10 p-0.5">
+                <img
+                  src={logoUrl}
+                  alt="School Logo"
+                  className="h-full w-full object-contain rounded"
+                />
+              </div>
+            ) : (
+              <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-gold-400">
+                <ShieldCheck className="h-5 w-5 text-navy-900" />
+              </div>
+            )}
+            <div className="leading-tight">
+              <p className="font-display text-sm font-bold text-white">School ERP</p>
+              <p className="text-[11px] text-navy-300 capitalize">{role} Portal</p>
+            </div>
+          </div>
+          <button onClick={onClose} className="text-navy-300 hover:text-white lg:hidden">
+            <X className="h-5 w-5" />
+          </button>
+        </div>
+
+        <nav className="scrollbar-thin flex-1 space-y-0.5 overflow-y-auto px-3 pb-4">
+          {items.map((item) => (
+            <NavLink
+              key={item.to}
+              to={item.to}
+              end={item.to === `/${role}`}
+              onClick={onClose}
+              className={({ isActive }) =>
+                cn(
+                  "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
+                  isActive
+                    ? "bg-navy-800 text-white shadow-inner"
+                    : "text-navy-300 hover:bg-navy-800/60 hover:text-white"
+                )
+              }
+            >
+              <item.icon className="h-4.5 w-4.5 shrink-0" />
+              <span className="truncate">{item.label}</span>
+            </NavLink>
+          ))}
+        </nav>
+
+        <div className="mx-3 mb-4 rounded-xl bg-navy-800/70 p-4">
+          <p className="text-xs font-semibold text-gold-300">Academic Year</p>
+          <p className="mt-0.5 text-sm font-semibold text-white">2025 – 2026</p>
+        </div>
+      </aside>
+    </>
+  );
+}
