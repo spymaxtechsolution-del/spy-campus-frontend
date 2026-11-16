@@ -1,7 +1,7 @@
 import type { MarkEntry, Student, Gender } from "@/types";
 import { students } from "./students";
 import { classes, classNames } from "./classes";
-import { fullName, pick, randInt } from "./names";
+import { fullName } from "./names";
 
 export { classNames };
 

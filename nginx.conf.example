@@ -1,0 +1,28 @@
+server {
+    listen 80;
+    server_name your-domain.com;
+    root /var/www/spy-campus/dist;
+    index index.html;
+
+    # Static assets caching
+    location ~* \.(?:ico|css|js|gif|jpe?g|png|woff2?|eot|ttf|svg)$ {
+        expires 6M;
+        access_log off;
+        add_header Cache-Control "public, max-age=15552000, immutable";
+        try_files $uri =404;
+    }
+
+    # API Proxy (when backend runs locally or behind Nginx)
+    location /api/ {
+        proxy_pass http://localhost:8080/api/;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+
+    # React Router SPA Fallback
+    location / {
+        try_files $uri $uri/ /index.html;
+    }
+}

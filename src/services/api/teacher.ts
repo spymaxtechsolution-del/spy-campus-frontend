@@ -9,10 +9,12 @@ export interface TeacherLoginResponseData {
 
 export interface TeacherProfileResponseData {
   schoolId: string;
+  schoolName?: string;
+  adminLogo?: string;
   teacherId: string;
   name: string;
   subject: string;
-  assignClass: string;
+  assignClass: string | string[];
   email: string;
   phone: string;
   joiningDate: string;
@@ -55,6 +57,18 @@ export function teacherLogin(email: string, password: string, role = "TEACHER") 
 export function getTeacherProfile(schoolId: string) {
   return apiClient.get<ApiEnvelope<TeacherProfileResponseData>>("/teacher/profile", {
     params: { schoolId },
+  });
+}
+
+/**
+ * GET /teacher/profile/image?schoolId={schoolId}
+ * Requires Authorization: Bearer <TEACHER_TOKEN>
+ * Returns image bytes as binary Blob.
+ */
+export function getTeacherSchoolLogoBlob(schoolId: string) {
+  return apiClient.get<Blob>("/teacher/profile/image", {
+    params: { schoolId },
+    responseType: "blob",
   });
 }
 

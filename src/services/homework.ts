@@ -20,7 +20,6 @@ import {
 } from "./attendance";
 import type { HomeworkItem } from "@/types";
 import {
-  initialHomework,
   getStoredHomework,
   saveStoredHomework,
 } from "@/data/homework";

@@ -39,7 +39,7 @@ export function HomeworkDetailsModal({
   open,
   onOpenChange,
   onToggleStatus,
-  isTeacher = false,
+  isTeacher: _isTeacher = false,
 }: HomeworkDetailsModalProps) {
   const { toast } = useToast();
 

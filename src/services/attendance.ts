@@ -20,7 +20,6 @@ import {
   type StudentAttendanceData,
 } from "./api/student";
 import {
-  getAdminSchoolId,
   getTeacherSchoolId,
   getTeacherId,
   getStudentSchoolId,

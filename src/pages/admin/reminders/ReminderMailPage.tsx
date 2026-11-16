@@ -18,7 +18,6 @@ import {
   Search,
   Filter,
   RefreshCw,
-  ExternalLink,
   Building,
   Bus,
   Home,
@@ -338,14 +337,17 @@ export default function ReminderMailPage() {
   };
 
   // Auto-polling for active job while in QUEUED or PROCESSING state
+  const activeJobId = activeJob?.jobId;
+  const activeJobStatus = activeJob?.status;
+
   React.useEffect(() => {
-    if (!activeJob) return;
-    const isTerminal = activeJob.status === "COMPLETED" || activeJob.status === "FAILED";
+    if (!activeJobId || !activeJobStatus) return;
+    const isTerminal = activeJobStatus === "COMPLETED" || activeJobStatus === "FAILED";
     if (isTerminal) return;
 
     const interval = setInterval(() => {
       feeReminderService
-        .getJobStatus(activeJob.jobId, schoolId)
+        .getJobStatus(activeJobId, schoolId)
         .then((updated) => {
           setActiveJob(updated);
           if (updated.status === "COMPLETED" || updated.status === "FAILED") {
@@ -359,17 +361,18 @@ export default function ReminderMailPage() {
     }, 3500);
 
     return () => clearInterval(interval);
-  }, [activeJob?.jobId, activeJob?.status, schoolId, historyPage, historyPageSize, loadSummary, loadHistory]);
+  }, [activeJobId, activeJobStatus, schoolId, historyPage, historyPageSize, loadSummary, loadHistory]);
 
   // ==========================================================================
   // FILTERED HISTORY RECORDS (API 5)
   // ==========================================================================
+  const historyContent = historyPageData?.content;
   const filteredHistory = React.useMemo(() => {
-    if (!historyPageData?.content) return [];
+    if (!historyContent) return [];
     const q = historyQuery.trim().toLowerCase();
     const status = historyStatusFilter.toUpperCase();
 
-    return historyPageData.content.filter((item) => {
+    return historyContent.filter((item) => {
       const matchesStatus =
         status === "ALL" ||
         (item.status && item.status.toUpperCase() === status) ||
@@ -386,7 +389,7 @@ export default function ReminderMailPage() {
 
       return matchesStatus && matchesQuery;
     });
-  }, [historyPageData?.content, historyQuery, historyStatusFilter]);
+  }, [historyContent, historyQuery, historyStatusFilter]);
 
   // Check if current preview matches selected class
   const isPreviewValidForSelectedClass =

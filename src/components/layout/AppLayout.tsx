@@ -6,65 +6,73 @@ import { Header } from "./Header";
 
 const TITLES: Record<string, string> = {
   "/admin": "Dashboard",
-  "/admin/students": "Student Management",
-  "/admin/teachers": "Teacher Management",
-  "/admin/classes": "Class Management",
-  "/admin/attendance": "Attendance Overview",
+  "/admin/students": "Students",
+  "/admin/teachers": "Teachers",
+  "/admin/classes": "Classes",
+  "/admin/attendance": "Attendance",
   "/admin/fees": "Fees Management",
   "/admin/fees/add": "Add Fee",
-  "/admin/fees/collection": "Collection Fee",
-  "/admin/reminder-mail": "Fee Reminder Mail",
+  "/admin/fees/collection": "Fee Collection",
+  "/admin/reminder-mail": "Fee Reminders",
   "/admin/fee-management": "Fees Management",
   "/admin/fee-management/add": "Add Fee",
-  "/admin/fee-management/collection": "Collection Fee",
+  "/admin/fee-management/collection": "Fee Collection",
   "/admin/homework": "Homework",
   "/admin/examinations": "Examinations",
-  "/admin/results": "Results / Marks",
-  "/admin/notices": "Notice Board",
-  "/admin/employees": "Employee Management",
+  "/admin/results": "Marks & Results",
+  "/admin/notices": "Notices",
+  "/admin/employees": "Employees",
   "/admin/salary": "Salary Management",
   "/admin/parents": "Parents",
   "/admin/reports": "Reports",
   "/admin/settings": "Settings",
-  "/admin/profile": "Admin Profile",
+  "/admin/profile": "Profile",
   "/teacher": "Dashboard",
   "/teacher/students": "My Students",
-  "/teacher/attendance": "Mark Attendance",
-  "/teacher/marks": "Marks / Results",
+  "/teacher/attendance": "Attendance",
+  "/teacher/marks": "Marks & Results",
   "/teacher/homework": "Homework",
   "/teacher/exams": "Examinations",
-  "/teacher/notices": "Notice Board",
-  "/teacher/profile": "My Profile",
+  "/teacher/notices": "Notices",
+  "/teacher/profile": "Profile",
   "/student": "Dashboard",
-  "/student/attendance": "My Attendance",
+  "/student/attendance": "Attendance",
   "/student/homework": "Homework",
-  "/student/results": "My Results",
+  "/student/results": "Marks & Results",
   "/student/fees": "Fee Status",
   "/student/fee-status": "Fee Status",
-  "/student/notices": "Notice Board",
+  "/student/notices": "Notices",
   "/student/exams": "Examinations",
-  "/student/profile": "My Profile",
+  "/student/profile": "Profile",
 };
 
-function resolveTitle(pathname: string) {
+function resolveTitle(pathname: string): string {
   if (TITLES[pathname]) return TITLES[pathname];
+  if (pathname.startsWith("/admin/students/") && pathname.length > "/admin/students/".length) {
+    return "Student Profile";
+  }
   const base = "/" + pathname.split("/").slice(1, 3).join("/");
-  return TITLES[base] ?? "School ERP";
+  return TITLES[base] ?? "Dashboard";
 }
 
 export function AppLayout({ role }: { role: Role }) {
   const [sidebarOpen, setSidebarOpen] = React.useState(false);
   const location = useLocation();
+  const currentTitle = resolveTitle(location.pathname);
 
   React.useEffect(() => {
     setSidebarOpen(false);
   }, [location.pathname]);
 
+  React.useEffect(() => {
+    document.title = `${currentTitle} | Spy Campus`;
+  }, [currentTitle]);
+
   return (
     <div className="flex min-h-screen bg-surface">
       <Sidebar role={role} open={sidebarOpen} onClose={() => setSidebarOpen(false)} />
       <div className="flex min-h-screen min-w-0 flex-1 flex-col">
-        <Header onMenuClick={() => setSidebarOpen(true)} title={resolveTitle(location.pathname)} />
+        <Header onMenuClick={() => setSidebarOpen(true)} title={currentTitle} />
         <main className="flex-1 p-3 sm:p-4 md:p-6">
           <div className="animate-in-fade mx-auto max-w-[1400px]">
             <Outlet />

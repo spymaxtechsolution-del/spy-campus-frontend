@@ -72,12 +72,13 @@ export const initialSalaries: SalaryRecord[] = [
   ),
 ];
 
-const STORAGE_KEY = "vidyalaya_salaries_list";
+const STORAGE_KEY = "spy_campus_salaries_list";
+const LEGACY_STORAGE_KEY = "vidyalaya_salaries_list";
 
 function loadSalaries(): SalaryRecord[] {
   if (typeof window !== "undefined") {
     try {
-      const saved = localStorage.getItem(STORAGE_KEY);
+      const saved = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(LEGACY_STORAGE_KEY);
       if (saved) {
         const parsed = JSON.parse(saved);
         if (Array.isArray(parsed) && parsed.length > 0) {

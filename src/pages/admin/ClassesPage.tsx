@@ -537,7 +537,7 @@ export default function ClassesPage() {
               <span>Class Information</span>
             </DialogTitle>
             <DialogDescription>
-              Backend record details &bull; School ERP
+              Backend record details &bull; Spy Campus ERP
             </DialogDescription>
           </DialogHeader>
 

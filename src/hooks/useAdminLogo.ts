@@ -10,7 +10,7 @@ import { getAdminSchoolId } from "@/services/api/client";
  */
 export function useAdminLogo(schoolIdProp?: string, enabled: boolean = true) {
   const [logoUrl, setLogoUrl] = React.useState<string | null>(null);
-  const [isLoading, setIsLoading] = React.useState<boolean>(true);
+  const [isLoading, setIsLoading] = React.useState<boolean>(enabled);
   const [refreshKey, setRefreshKey] = React.useState<number>(0);
 
   React.useEffect(() => {
@@ -26,11 +26,7 @@ export function useAdminLogo(schoolIdProp?: string, enabled: boolean = true) {
   React.useEffect(() => {
     let cancelled = false;
 
-    if (!enabled) {
-      setLogoUrl(null);
-      setIsLoading(false);
-      return;
-    }
+    if (!enabled) return;
 
     (async () => {
       try {

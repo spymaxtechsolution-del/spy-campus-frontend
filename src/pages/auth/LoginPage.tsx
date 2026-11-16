@@ -32,6 +32,10 @@ export default function LoginPage() {
   const navigate = useNavigate();
   const location = useLocation();
 
+  React.useEffect(() => {
+    document.title = "Login | Spy Campus";
+  }, []);
+
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setSubmitting(true);
@@ -71,12 +75,12 @@ export default function LoginPage() {
           <div className="flex h-12 items-center justify-center rounded-xl bg-white p-1.5 shadow-md">
             <img
               src={spyCampusLogo}
-              alt="SpyCampus"
+              alt="Spy Campus"
               className="h-9 w-auto object-contain rounded"
             />
           </div>
           <div>
-            <p className="font-display text-lg font-bold text-white">SpyCampus</p>
+            <p className="font-display text-lg font-bold text-white">Spy Campus</p>
             <p className="text-xs text-navy-300">Smart Campus Management ERP</p>
           </div>
         </div>
@@ -109,7 +113,7 @@ export default function LoginPage() {
           </div>
         </div>
 
-        <p className="relative z-10 text-xs text-navy-400">© 2026 SpyCampus. All rights reserved.</p>
+        <p className="relative z-10 text-xs text-navy-400">© 2026 Spy Campus. All rights reserved.</p>
       </div>
 
       {/* Right panel */}
@@ -119,7 +123,7 @@ export default function LoginPage() {
             <div className="flex h-14 items-center justify-center rounded-xl bg-white px-3 py-2 border border-navy-100 shadow-sm">
               <img
                 src={spyCampusLogo}
-                alt="SpyCampus Logo"
+                alt="Spy Campus Logo"
                 className="h-10 w-auto object-contain"
               />
             </div>

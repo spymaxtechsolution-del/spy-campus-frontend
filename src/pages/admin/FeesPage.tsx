@@ -249,60 +249,17 @@ export default function FeesPage() {
         />
       </div>
 
-      {/* Tabs / Navigation Section */}
+      {/* Fee Records Section */}
       <div className="space-y-4">
-        {/* Responsive Tab Bar */}
-        <div className="flex flex-wrap gap-2 border-b border-navy-100 pb-2">
-          <button
-            onClick={() => setActiveTab("records")}
-            className={`inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-sm font-semibold transition-colors ${
-              activeTab === "records"
-                ? "bg-navy-900 text-white shadow-sm"
-                : "text-slate-600 hover:bg-navy-50 hover:text-navy-900"
-            }`}
-          >
+        {/* Section Header */}
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-navy-100 pb-2">
+          <div className="inline-flex items-center gap-2 rounded-lg bg-navy-900 px-3.5 py-2 text-sm font-semibold text-white shadow-sm">
             <Wallet className="h-4 w-4" />
             <span>Student Fee Records</span>
-            <span className={`ml-1 rounded-full px-2 py-0.2 text-[11px] ${
-              activeTab === "records" ? "bg-navy-800 text-gold-300" : "bg-navy-100 text-navy-700"
-            }`}>
+            <span className="ml-1 rounded-full bg-navy-800 px-2 py-0.5 text-[11px] text-gold-300">
               {feeRecords.length}
             </span>
-          </button>
-
-          <button
-            onClick={() => setActiveTab("receipts")}
-            className={`inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-sm font-semibold transition-colors ${
-              activeTab === "receipts"
-                ? "bg-navy-900 text-white shadow-sm"
-                : "text-slate-600 hover:bg-navy-50 hover:text-navy-900"
-            }`}
-          >
-            <Receipt className="h-4 w-4" />
-            <span>Recent Receipts</span>
-            <span className={`ml-1 rounded-full px-2 py-0.2 text-[11px] ${
-              activeTab === "receipts" ? "bg-navy-800 text-gold-300" : "bg-navy-100 text-navy-700"
-            }`}>
-              {receipts.length}
-            </span>
-          </button>
-
-          <button
-            onClick={() => setActiveTab("structures")}
-            className={`inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-sm font-semibold transition-colors ${
-              activeTab === "structures"
-                ? "bg-navy-900 text-white shadow-sm"
-                : "text-slate-600 hover:bg-navy-50 hover:text-navy-900"
-            }`}
-          >
-            <FileSpreadsheet className="h-4 w-4" />
-            <span>Fee Structures</span>
-            <span className={`ml-1 rounded-full px-2 py-0.2 text-[11px] ${
-              activeTab === "structures" ? "bg-navy-800 text-gold-300" : "bg-navy-100 text-navy-700"
-            }`}>
-              {structures.length}
-            </span>
-          </button>
+          </div>
         </div>
 
         {/* TAB 1: Student Fee Records */}
@@ -716,7 +673,7 @@ export default function FeesPage() {
           <DialogHeader>
             <DialogTitle>Fee Structure Details</DialogTitle>
             <DialogDescription>
-              {viewStructure?.id} &bull; School ERP
+              {viewStructure?.id} &bull; Spy Campus ERP
             </DialogDescription>
           </DialogHeader>
           {viewStructure && (

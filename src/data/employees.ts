@@ -26,19 +26,20 @@ export const initialEmployees: Employee[] = nonTeachingRoles.map((role, i) => {
     department: role.department,
     designation: role.designation,
     phone: phone(),
-    email: `${name.split(" ")[0].toLowerCase()}.${name.split(" ")[1].toLowerCase()}@vidyalaya.edu.in`,
+    email: `${name.split(" ")[0].toLowerCase()}.${name.split(" ")[1].toLowerCase()}@spycampus.edu.in`,
     joiningDate: `20${randInt(14, 24)}-0${randInt(1, 9)}-1${randInt(0, 8)}`,
     salary: randInt(role.salaryRange[0], role.salaryRange[1]),
     status: "Active",
   } as Employee;
 });
 
-const STORAGE_KEY = "vidyalaya_employees_list";
+const STORAGE_KEY = "spy_campus_employees_list";
+const LEGACY_STORAGE_KEY = "vidyalaya_employees_list";
 
 function loadEmployees(): Employee[] {
   if (typeof window !== "undefined") {
     try {
-      const saved = localStorage.getItem(STORAGE_KEY);
+      const saved = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(LEGACY_STORAGE_KEY);
       if (saved) {
         const parsed = JSON.parse(saved);
         if (Array.isArray(parsed) && parsed.length > 0) {

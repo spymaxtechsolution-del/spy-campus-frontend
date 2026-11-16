@@ -14,7 +14,7 @@ export function useStudentProfileImage(
   enabled: boolean = true
 ) {
   const [imageUrl, setImageUrl] = React.useState<string | null>(null);
-  const [isLoading, setIsLoading] = React.useState<boolean>(true);
+  const [isLoading, setIsLoading] = React.useState<boolean>(enabled);
   const [refreshKey, setRefreshKey] = React.useState<number>(0);
 
   React.useEffect(() => {
@@ -30,11 +30,7 @@ export function useStudentProfileImage(
   React.useEffect(() => {
     let cancelled = false;
 
-    if (!enabled) {
-      setImageUrl(null);
-      setIsLoading(false);
-      return;
-    }
+    if (!enabled) return;
 
     (async () => {
       try {

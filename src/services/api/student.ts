@@ -9,6 +9,9 @@ export interface StudentLoginResponseData {
 }
 
 export interface StudentProfileData {
+  schoolId?: string;
+  schoolName?: string;
+  adminLogo?: string;
   studentId: string;
   studentName: string;
   classSection: string;
@@ -65,6 +68,18 @@ export function studentLogout() {
  */
 export function getStudentProfile() {
   return apiClient.get<ApiEnvelope<StudentProfileData>>("/student/profile");
+}
+
+/**
+ * GET /student/profile/logo?schoolId={schoolId}
+ * Requires Authorization: Bearer <STUDENT_TOKEN>
+ * Returns image bytes as binary Blob.
+ */
+export function getStudentSchoolLogoBlob(schoolId: string) {
+  return apiClient.get<Blob>("/student/profile/logo", {
+    params: { schoolId },
+    responseType: "blob",
+  });
 }
 
 export interface StudentAttendanceData {

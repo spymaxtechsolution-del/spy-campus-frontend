@@ -1,9 +1,7 @@
 import {
   apiClient,
   type ApiEnvelope,
-  getAdminToken,
   getAdminSchoolId,
-  getStudentToken,
   getStudentSchoolId,
   getSchoolId,
 } from "./client";

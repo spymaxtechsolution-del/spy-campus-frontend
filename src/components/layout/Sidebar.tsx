@@ -6,7 +6,8 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { Role } from "@/types";
-import { useAdminLogo } from "@/hooks/useAdminLogo";
+import { useSchoolBranding } from "@/hooks/useSchoolBranding";
+import spyCampusLogo from "@/assets/spy-campus-logo.jpg";
 
 interface NavItem {
   label: string;
@@ -68,7 +69,16 @@ export function Sidebar({
   onClose: () => void;
 }) {
   const items = NAV[role];
-  const { logoUrl } = useAdminLogo();
+  const { schoolName, logoUrl } = useSchoolBranding(role);
+
+  // For Admin: preserve official Spy Campus branding with admin logo.
+  // For Teacher & Student: show dynamic school name and school logo.
+  const isSchoolStaffOrStudent = role === "teacher" || role === "student";
+  const displayName = isSchoolStaffOrStudent
+    ? (schoolName || (role === "teacher" ? "Teacher Portal" : "Student Portal"))
+    : "Spy Campus";
+  const displayLogo = logoUrl || spyCampusLogo;
+  const displaySubtitle = `${role} Portal`;
 
   return (
     <>
@@ -81,27 +91,35 @@ export function Sidebar({
           open ? "translate-x-0" : "-translate-x-full"
         )}
       >
-        <div className="flex items-center justify-between gap-2 px-5 py-5">
-          <div className="flex items-center gap-2.5">
-            {logoUrl ? (
-              <div className="flex h-9 w-9 items-center justify-center rounded-lg overflow-hidden bg-white/10 p-0.5">
-                <img
-                  src={logoUrl}
-                  alt="School Logo"
-                  className="h-full w-full object-contain rounded"
-                />
-              </div>
-            ) : (
-              <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-gold-400">
-                <ShieldCheck className="h-5 w-5 text-navy-900" />
-              </div>
-            )}
-            <div className="leading-tight">
-              <p className="font-display text-sm font-bold text-white">School ERP</p>
-              <p className="text-[11px] text-navy-300 capitalize">{role} Portal</p>
+        <div className="flex items-center justify-between gap-2 border-b border-white/5 px-5 py-5">
+          <div className="flex items-center gap-2.5 min-w-0 flex-1">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg overflow-hidden bg-white/10 p-0.5 border border-white/10">
+              <img
+                src={displayLogo}
+                alt={`${displayName} Logo`}
+                className="h-full w-full object-contain rounded"
+                onError={(e) => {
+                  (e.currentTarget as HTMLImageElement).src = spyCampusLogo;
+                }}
+              />
+            </div>
+            <div className="min-w-0 flex-1 leading-tight">
+              <p
+                className="font-display text-sm font-bold text-white truncate"
+                title={displayName}
+              >
+                {displayName}
+              </p>
+              <p className="text-[11px] text-navy-300 capitalize truncate">
+                {displaySubtitle}
+              </p>
             </div>
           </div>
-          <button onClick={onClose} className="text-navy-300 hover:text-white lg:hidden">
+          <button
+            onClick={onClose}
+            className="text-navy-300 hover:text-white lg:hidden shrink-0 ml-1"
+            aria-label="Close navigation sidebar"
+          >
             <X className="h-5 w-5" />
           </button>
         </div>

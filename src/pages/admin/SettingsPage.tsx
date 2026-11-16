@@ -68,15 +68,15 @@ export default function SettingsPage() {
 
               <div className="space-y-1.5">
                 <Label htmlFor="school-name">School Name</Label>
-                <Input id="school-name" defaultValue="Public School" />
+                <Input id="school-name" defaultValue="Spy Campus Public School" />
               </div>
               <div className="space-y-1.5">
                 <Label htmlFor="school-tagline">Tagline</Label>
-                <Input id="school-tagline" defaultValue="Excellence in Education since 1998" />
+                <Input id="school-tagline" defaultValue="Excellence in Education" />
               </div>
               <div className="space-y-1.5">
                 <Label htmlFor="school-email">Contact Email</Label>
-                <Input id="school-email" defaultValue="admin@school.edu.in" />
+                <Input id="school-email" defaultValue="admin@spycampus.edu.in" />
               </div>
               <div className="space-y-1.5">
                 <Label htmlFor="school-phone">Contact Phone</Label>

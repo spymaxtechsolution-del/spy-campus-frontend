@@ -105,13 +105,16 @@ export default function StudentHomeworkPage() {
     );
   }
 
-  const pending = items.filter((h) => h.status === "Pending");
-  const completed = items.filter((h) => h.status === "Completed");
-  const dueSoon = pending.filter((h) => {
-    const dueTime = new Date(h.dueDate).getTime();
+  const { pending, completed, dueSoon } = React.useMemo(() => {
+    const pend = items.filter((h) => h.status === "Pending");
+    const comp = items.filter((h) => h.status === "Completed");
     const now = Date.now();
-    return dueTime - now > 0 && dueTime - now < 3 * 86400000;
-  });
+    const soon = pend.filter((h) => {
+      const dueTime = new Date(h.dueDate).getTime();
+      return dueTime - now > 0 && dueTime - now < 3 * 86400000;
+    });
+    return { pending: pend, completed: comp, dueSoon: soon };
+  }, [items]);
 
   function renderGrid(homeworkList: HomeworkItem[]) {
     if (homeworkList.length === 0) {

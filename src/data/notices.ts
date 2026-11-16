@@ -74,12 +74,13 @@ export const initialNotices: Notice[] = [
   },
 ];
 
-const STORAGE_KEY = "vidyalaya_notices_list";
+const STORAGE_KEY = "spy_campus_notices_list";
+const LEGACY_STORAGE_KEY = "vidyalaya_notices_list";
 
 function loadNotices(): Notice[] {
   if (typeof window !== "undefined") {
     try {
-      const saved = localStorage.getItem(STORAGE_KEY);
+      const saved = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(LEGACY_STORAGE_KEY);
       if (saved) {
         const parsed = JSON.parse(saved);
         if (Array.isArray(parsed) && parsed.length > 0) {

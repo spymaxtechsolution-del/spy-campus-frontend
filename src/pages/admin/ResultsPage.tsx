@@ -7,15 +7,11 @@ import {
   FileText,
   GraduationCap,
   Layers,
-  Printer,
-  Search,
   Users,
-  ChevronRight,
   TrendingUp,
   Percent,
   RotateCw,
   AlertCircle,
-  Eye,
   Send,
   EyeOff,
 } from "lucide-react";
@@ -32,7 +28,6 @@ import {
 } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import {
@@ -292,12 +287,13 @@ export default function ResultsPage() {
   }
 
   // Filter students by search query
-  const studentList = resultsData?.students || [];
+  const studentList = resultsData?.students;
 
   const filteredStudents = React.useMemo(() => {
+    const list = studentList || [];
     const q = query.trim().toLowerCase();
-    if (!q) return studentList;
-    return studentList.filter((s) => {
+    if (!q) return list;
+    return list.filter((s) => {
       return (
         (s.studentName && s.studentName.toLowerCase().includes(q)) ||
         (s.studentId && s.studentId.toLowerCase().includes(q)) ||

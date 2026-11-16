@@ -1,9 +1,15 @@
+import * as React from "react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { ShieldAlert } from "lucide-react";
 
 export default function NotFoundPage() {
   const navigate = useNavigate();
+
+  React.useEffect(() => {
+    document.title = "Page Not Found | Spy Campus";
+  }, []);
+
   return (
     <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-surface px-6 text-center">
       <div className="flex h-16 w-16 items-center justify-center rounded-full bg-navy-50 text-navy-400">

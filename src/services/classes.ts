@@ -4,7 +4,7 @@ import {
   type ClassData,
   type CreateClassPayload,
 } from "./api/classes";
-import { getAdminSchoolId, getAdminToken } from "./api/client";
+import { getAdminSchoolId } from "./api/client";
 
 export type { ClassData, CreateClassPayload };
 

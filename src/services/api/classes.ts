@@ -1,8 +1,6 @@
 import {
   apiClient,
   type ApiEnvelope,
-  getAdminToken,
-  getAdminSchoolId,
 } from "./client";
 
 export interface ClassData {

@@ -11,7 +11,7 @@ export const DEMO_USERS: Record<Role, AuthUser & { password: string }> = {
   admin: {
     id: "ADM001",
     name: "Rakesh Malhotra",
-    email: "admin@vidyalaya.edu.in",
+    email: "admin@spycampus.edu.in",
     role: "admin",
     password: "admin123",
   },

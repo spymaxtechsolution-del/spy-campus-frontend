@@ -19,7 +19,7 @@ export const teachers: Teacher[] = Object.values(classTeacherNames).map((name, i
       .toString()
       .padStart(2, "0")}`,
     phone: phone(),
-    email: `${name.split(" ")[0].toLowerCase()}.${name.split(" ")[1].toLowerCase()}@vidyalaya.edu.in`,
+    email: `${name.split(" ")[0].toLowerCase()}.${name.split(" ")[1].toLowerCase()}@spycampus.edu.in`,
     address: `${randInt(1, 300)}, ${loc.city}`,
     qualification: pick(qualifications),
     subject: teacherSubjects[i % teacherSubjects.length],
