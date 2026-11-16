@@ -344,7 +344,7 @@ export default function ResultsPage() {
               variant="primary"
               size="sm"
               onClick={() => setConfirmPublishOpen(true)}
-              disabled={isLoading || studentList.length === 0}
+              disabled={isLoading || !studentList || studentList.length === 0}
               className="gap-2 text-xs shadow-sm font-semibold"
             >
               <Send className="h-3.5 w-3.5" />
