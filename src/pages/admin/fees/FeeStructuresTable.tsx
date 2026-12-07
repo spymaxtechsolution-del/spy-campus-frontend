@@ -397,7 +397,7 @@ export function FeeStructuresTable({
                         {/* 7. Status */}
                         <TableCell className="text-center">
                           <Badge
-                            variant={isStatusActive ? "success" : "neutral"}
+                            variant={isStatusActive ? "success" : "default"}
                             className="font-mono text-[10px] uppercase font-bold"
                           >
                             {s.status || "ACTIVE"}

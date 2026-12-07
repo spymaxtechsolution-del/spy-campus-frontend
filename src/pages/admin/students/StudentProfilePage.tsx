@@ -137,7 +137,7 @@ export default function StudentProfilePage() {
 
   const marks: MarkEntry[] = [];
   const homework: HomeworkItem[] = [];
-  const fee: FeeRecord | null = null;
+  const fee = null as FeeRecord | null;
   const relevantNotices: Notice[] = [];
 
   return (

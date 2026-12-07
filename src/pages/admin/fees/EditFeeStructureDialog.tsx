@@ -135,7 +135,7 @@ export function EditFeeStructureDialog({
               Edit Fee Structure
             </DialogTitle>
             <Badge
-              variant={isStatusActive ? "success" : "neutral"}
+              variant={isStatusActive ? "success" : "default"}
               className="font-mono text-[10px] uppercase font-bold"
             >
               {structure.status || "ACTIVE"}

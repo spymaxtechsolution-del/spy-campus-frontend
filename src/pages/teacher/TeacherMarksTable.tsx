@@ -48,7 +48,7 @@ export interface TeacherMarksTableProps {
 }
 
 function gradeBadgeVariant(grade?: string) {
-  if (!grade) return "neutral" as const;
+  if (!grade) return "default" as const;
   const g = grade.toUpperCase();
   if (g.startsWith("A")) return "success" as const;
   if (g.startsWith("B")) return "sky" as const;
@@ -57,11 +57,11 @@ function gradeBadgeVariant(grade?: string) {
 }
 
 function resultBadgeVariant(result?: string) {
-  if (!result) return "neutral" as const;
+  if (!result) return "default" as const;
   const r = result.toUpperCase();
   if (r === "PASS") return "success" as const;
   if (r === "FAIL") return "error" as const;
-  return "neutral" as const;
+  return "default" as const;
 }
 
 export function TeacherMarksTable({
@@ -369,7 +369,7 @@ export function TeacherMarksTable({
                             </Badge>
                           ) : (
                             <Badge
-                              variant="neutral"
+                              variant="default"
                               className="text-[10px] font-semibold text-slate-500"
                               title="NO_MARKS"
                             >
