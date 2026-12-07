@@ -5,8 +5,6 @@ import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Megaphone, Calendar, Users2, ArrowRight } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
-import { getStudentById } from "@/data/students";
-import { getStoredNotices } from "@/data/notices";
 import { formatDate } from "@/lib/utils";
 import { NoticeDetailsModal } from "@/components/notices/NoticeDetailsModal";
 import { noticesService, normalizeCategory } from "@/services/notices";
@@ -22,7 +20,6 @@ const CATEGORY_VARIANT = {
 
 export default function StudentNoticesPage() {
   const { user } = useAuth();
-  const student = getStudentById(user?.studentId ?? "");
   const [noticesList, setNoticesList] = React.useState<Notice[]>([]);
   const [loading, setLoading] = React.useState(true);
   const [selectedNotice, setSelectedNotice] = React.useState<Notice | null>(null);
@@ -35,8 +32,8 @@ export default function StudentNoticesPage() {
       setNoticesList(data);
       setIsFromApi(true);
     } catch (err) {
-      console.warn("Failed to fetch student notices from API, using fallback:", err);
-      setNoticesList(getStoredNotices());
+      console.warn("Failed to fetch student notices from API:", err);
+      setNoticesList([]);
       setIsFromApi(false);
     } finally {
       setLoading(false);
@@ -54,12 +51,9 @@ export default function StudentNoticesPage() {
     return noticesList.filter(
       (n) =>
         n.targetAudience === "Everyone" ||
-        n.targetAudience === "Students" ||
-        (student &&
-          n.targetAudience === "Specific Class" &&
-          n.targetClass === `${student.className}-${student.section}`)
+        n.targetAudience === "Students"
     );
-  }, [isFromApi, noticesList, student]);
+  }, [isFromApi, noticesList]);
 
   return (
     <div className="space-y-5">

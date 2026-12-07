@@ -16,14 +16,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { FormField } from "@/components/shared/FormField";
 import { useAuth } from "@/context/AuthContext";
-import { teachers } from "@/data/teachers";
-import {
-  getHomeworkForClass,
-  addHomework,
-  updateHomework,
-  deleteHomework,
-} from "@/data/homework";
-import { teacherSubjects } from "@/data/names";
+import { teacherSubjects } from "@/constants/options";
 import { formatDate } from "@/lib/utils";
 import { useToast } from "@/components/ui/toast";
 import { HomeworkDetailsModal } from "@/components/homework/HomeworkDetailsModal";
@@ -43,7 +36,6 @@ const PRIORITY_VARIANT = { High: "error", Medium: "warning", Low: "sky" } as con
 
 export default function TeacherHomeworkPage() {
   const { user } = useAuth();
-  const teacher = teachers.find((t) => t.id === user?.teacherId) ?? teachers[0];
 
   const schoolId = user?.schoolId || resolveTeacherSchoolId();
   const teacherId = user?.teacherId || resolveTeacherId();
@@ -64,7 +56,7 @@ export default function TeacherHomeworkPage() {
   const [customSubject, setCustomSubject] = React.useState<string>("");
   const [form, setForm] = React.useState({
     classId: "",
-    subject: teacher?.subject || "English",
+    subject: teacherSubjects[0] || "English",
     title: "",
     description: "",
     dueDate: "",
@@ -193,10 +185,9 @@ export default function TeacherHomeworkPage() {
         dueDate: form.dueDate,
         priority: form.priority,
         status: "Pending",
-        teacherName: user?.name || teacher?.name || "Teacher",
+        teacherName: user?.name || "Teacher",
       };
 
-      addHomework(created);
       setItems((prev) => [created, ...prev]);
       toast({ title: "Homework created", description: created.title, variant: "success" });
       setAddOpen(false);
@@ -204,7 +195,7 @@ export default function TeacherHomeworkPage() {
       setCustomSubject("");
       setForm({
         classId: classes[0]?.classId || "",
-        subject: teacher?.subject || "English",
+        subject: teacherSubjects[0] || "English",
         title: "",
         description: "",
         dueDate: "",
@@ -226,7 +217,6 @@ export default function TeacherHomeworkPage() {
       const currentSchoolId = user?.schoolId || resolveTeacherSchoolId();
       const currentTeacherId = user?.teacherId || resolveTeacherId();
       await homeworkService.deleteTeacherHomework(targetId, currentSchoolId, currentTeacherId);
-      deleteHomework(deleteTarget.id);
       setItems((prev) => prev.filter((h) => (h.homeworkId || h.id) !== targetId));
       toast({ title: "Homework deleted", variant: "success" });
     } catch (err: any) {
@@ -255,7 +245,6 @@ export default function TeacherHomeworkPage() {
     }
 
     const updated: HomeworkItem = { ...target, status: nextStatus };
-    updateHomework(updated);
     setItems((prev) =>
       prev.map((h) => (h.id === id || h.homeworkId === id ? updated : h))
     );

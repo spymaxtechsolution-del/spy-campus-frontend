@@ -9,12 +9,6 @@ import { Button } from "@/components/ui/button";
 import { StatusBadge } from "@/components/shared/DataControls";
 import { StudentAvatar } from "@/components/profile/StudentAvatar";
 import { useAuth } from "@/context/AuthContext";
-import { getStudentById, students } from "@/data/students";
-import { demoStudent } from "@/data/demo-users";
-import { getHomeworkForClass } from "@/data/homework";
-import { notices } from "@/data/notices";
-import { exams } from "@/data/exams";
-import { getFeeForStudent, fees } from "@/data/fees";
 import { formatDate, formatCurrency } from "@/lib/utils";
 import type { ExamSchedule, Notice, HomeworkItem } from "@/types";
 import { examsService } from "@/services/exams";
@@ -38,17 +32,12 @@ export default function StudentDashboard() {
   const [liveNotices, setLiveNotices] = React.useState<Notice[]>([]);
   const [liveHomework, setLiveHomework] = React.useState<HomeworkItem[]>([]);
 
-  const student = (user?.studentId ? getStudentById(user.studentId) : null) || demoStudent || students[0];
-  const fallbackHomework = getHomeworkForClass(student?.classId, student?.className, student?.section);
-  const displayedHomework = liveHomework.length > 0 ? liveHomework : fallbackHomework;
+  const displayedHomework = liveHomework;
   const todayHomework = displayedHomework.slice(0, 2);
   const pendingHomework = displayedHomework.filter((h) => h.status === "Pending");
   const completedHomework = displayedHomework.filter((h) => h.status === "Completed");
-  const fallbackNotices = notices.filter((n) => n.targetAudience === "Everyone" || n.targetAudience === "Students").slice(0, 4);
-  const displayedNotices = liveNotices.length > 0 ? liveNotices.slice(0, 4) : fallbackNotices;
-  const fallbackExams = exams.filter((e) => e.classId === student.classId);
-  const displayedExams = liveExams.length > 0 ? liveExams : fallbackExams;
-  const feeRecord = getFeeForStudent(student.id) || fees[0];
+  const displayedNotices = liveNotices.slice(0, 4);
+  const displayedExams = liveExams;
 
   React.useEffect(() => {
     let isMounted = true;
@@ -149,27 +138,27 @@ export default function StudentDashboard() {
     };
   }, [user]);
 
-  const totalDays = attendance ? attendance.totalAttendanceDays : 180;
-  const presentDays = attendance ? attendance.presentDays : Math.round((student.attendancePercent / 100) * totalDays);
-  const absentDays = attendance ? attendance.absentDays : totalDays - presentDays;
-  const attendancePct = attendance ? attendance.attendancePercentage : student.attendancePercent;
+  const totalDays = attendance ? attendance.totalAttendanceDays : 0;
+  const presentDays = attendance ? attendance.presentDays : 0;
+  const absentDays = attendance ? attendance.absentDays : 0;
+  const attendancePct = attendance ? attendance.attendancePercentage : 0;
   const pieData = [
     { name: "Present", value: Math.max(0, presentDays) },
     { name: "Absent", value: Math.max(0, absentDays) },
   ];
 
-  const totalFeeAmount = feeData ? feeData.totalFees : feeRecord ? (feeRecord.totalFee ?? (feeRecord as any).total) : 42000;
-  const paidAmount = feeData ? feeData.totalPaid : feeRecord ? feeRecord.paid : 34000;
-  const pendingDues = feeData ? feeData.totalPending : feeRecord ? feeRecord.pending : 8000;
-  const effectiveFeeStatus = feeData ? feeData.status : feeRecord?.status || "Partial";
+  const totalFeeAmount = feeData ? feeData.totalFees : 0;
+  const paidAmount = feeData ? feeData.totalPaid : 0;
+  const pendingDues = feeData ? feeData.totalPending : 0;
+  const effectiveFeeStatus = feeData ? feeData.status : "—";
 
-  const studentDisplayName = profile?.studentName || user?.name || student.name;
+  const studentDisplayName = profile?.studentName || user?.name || "Student";
   const studentFirstName = studentDisplayName.split(" ")[0];
   const studentClassDisplay = profile?.classSection
     ? `Class ${profile.classSection}`
-    : `Class ${student.className}-${student.section}`;
-  const studentRollNo = profile?.rollNumber || student.rollNo;
-  const studentAdmissionNo = profile?.admissionNumber || profile?.studentId || user?.studentId || student.admissionNo;
+    : "—";
+  const studentRollNo = profile?.rollNumber || "—";
+  const studentAdmissionNo = profile?.admissionNumber || profile?.studentId || user?.studentId || "—";
 
   return (
     <div>

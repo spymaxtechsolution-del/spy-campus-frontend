@@ -4,9 +4,6 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/table";
 import { CalendarClock, User } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
-import { teachers } from "@/data/teachers";
-import { classes } from "@/data/classes";
-import { getStoredExams } from "@/data/exams";
 import { Skeleton } from "@/components/ui/skeleton";
 import { examsService } from "@/services/exams";
 import { formatDate } from "@/lib/utils";
@@ -14,23 +11,18 @@ import type { ExamSchedule } from "@/types";
 
 export default function TeacherExamsPage() {
   const { user } = useAuth();
-  const teacher = teachers.find((t) => t.id === user?.teacherId) ?? teachers[0];
-  const myClass = classes.find((c) => teacher.assignedClasses.includes(`${c.name}-${c.section}`)) ?? classes[0];
 
   const [loading, setLoading] = React.useState(true);
   const [examList, setExamList] = React.useState<ExamSchedule[]>([]);
-  const [isFromApi, setIsFromApi] = React.useState(false);
 
   const fetchExams = React.useCallback(async () => {
     try {
       setLoading(true);
       const data = await examsService.getTeacherExams(user?.schoolId, user?.teacherId);
       setExamList(data);
-      setIsFromApi(true);
     } catch (err) {
-      console.warn("Failed to fetch teacher exams from API, using fallback:", err);
-      setExamList(getStoredExams());
-      setIsFromApi(false);
+      console.warn("Failed to fetch teacher exams from API:", err);
+      setExamList([]);
     } finally {
       setLoading(false);
     }
@@ -49,21 +41,13 @@ export default function TeacherExamsPage() {
     };
   }, [fetchExams]);
 
-  const myExams = React.useMemo(() => {
-    if (isFromApi) return examList;
-    return examList.filter(
-      (e) =>
-        e.classId === myClass.id ||
-        e.className === `${myClass.name}-${myClass.section}` ||
-        (e.assignedTeacher && e.assignedTeacher.toLowerCase() === teacher.name.toLowerCase())
-    );
-  }, [isFromApi, examList, myClass, teacher.name]);
+  const myExams = examList;
 
   return (
     <div>
       <PageHeader
         title="Examinations"
-        description={`Exam schedule and invigilation duties for Class ${myClass.name}-${myClass.section}.`}
+        description="Exam schedule and invigilation duties for your assigned classes."
       />
       <Card>
         <CardContent className="p-0">
@@ -101,7 +85,7 @@ export default function TeacherExamsPage() {
                       <TableCell>
                         <div className="flex items-center gap-1.5 text-navy-900">
                           <User className="h-3.5 w-3.5 text-royal-600" />
-                          <span>{e.assignedTeacher || "Anita Bose"}</span>
+                          <span>{e.assignedTeacher || "—"}</span>
                         </div>
                       </TableCell>
                     </TableRow>

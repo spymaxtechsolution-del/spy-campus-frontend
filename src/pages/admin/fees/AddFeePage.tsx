@@ -30,6 +30,7 @@ import { formatCurrency, formatDate } from "@/lib/utils";
 import { feesService, type FeeStructureData } from "@/services/fees";
 import { getAdminSchoolId } from "@/services/api/client";
 import { useClasses } from "@/hooks/useClasses";
+import { FeeStructuresTable } from "./FeeStructuresTable";
 
 const COMMON_CLASSES = [
   "6-B",
@@ -94,6 +95,7 @@ export default function AddFeePage() {
   // Result state
   const [createdResult, setCreatedResult] = React.useState<FeeStructureData | null>(null);
   const [recentStructures, setRecentStructures] = React.useState<FeeStructureData[]>([]);
+  const [tableRefreshKey, setTableRefreshKey] = React.useState<number>(0);
 
   const activeClassName = isCustomClass ? form.customClass.trim() : form.className.trim();
 
@@ -150,6 +152,7 @@ export default function AddFeePage() {
 
       setCreatedResult(res.data);
       setRecentStructures((prev) => [res.data, ...prev.filter((s) => s.feeId !== res.data.feeId)]);
+      setTableRefreshKey((prev) => prev + 1);
     } catch (err: any) {
       console.error("Failed to create fee structure:", err);
       toast({
@@ -463,70 +466,8 @@ export default function AddFeePage() {
         </CardContent>
       </Card>
 
-      {/* Recently Created Fee Structures in this Session */}
-      {recentStructures.length > 0 && (
-        <Card className="border-navy-100 shadow-sm overflow-hidden animate-in-fade">
-          <CardHeader className="border-b border-navy-100 pb-3 bg-navy-50/40">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <FileSpreadsheet className="h-4 w-4 text-royal-600" />
-                <CardTitle className="text-sm font-bold text-navy-900">
-                  Recently Created Fee Structures ({recentStructures.length})
-                </CardTitle>
-              </div>
-              <Badge variant="default" className="text-[10px]">
-                Live Backend Verified
-              </Badge>
-            </div>
-          </CardHeader>
-          <CardContent className="p-0">
-            <div className="overflow-x-auto">
-              <Table>
-                <TableHeader className="bg-navy-50/70">
-                  <TableRow>
-                    <TableHead className="text-[11px] font-bold text-navy-900">Fee ID</TableHead>
-                    <TableHead className="text-[11px] font-bold text-navy-900">Class</TableHead>
-                    <TableHead className="text-[11px] font-bold text-navy-900">Fee Name</TableHead>
-                    <TableHead className="text-[11px] font-bold text-navy-900">Fee Type</TableHead>
-                    <TableHead className="text-[11px] font-bold text-navy-900 text-right">Amount</TableHead>
-                    <TableHead className="text-[11px] font-bold text-navy-900">Due Date</TableHead>
-                    <TableHead className="text-[11px] font-bold text-navy-900 text-center">Status</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {recentStructures.map((s) => (
-                    <TableRow key={s.feeId} className="hover:bg-navy-50/40">
-                      <TableCell className="font-mono text-xs font-bold text-royal-700">
-                        {s.feeId}
-                      </TableCell>
-                      <TableCell className="font-semibold text-xs text-navy-900">
-                        Class {s.className}
-                      </TableCell>
-                      <TableCell className="text-xs font-medium text-navy-900">{s.feeName}</TableCell>
-                      <TableCell className="text-xs">
-                        <span className="inline-flex items-center rounded-md bg-navy-100/80 px-2 py-0.5 text-[11px] font-semibold text-navy-800">
-                          {s.feeType}
-                        </span>
-                      </TableCell>
-                      <TableCell className="font-mono text-xs font-bold text-navy-900 text-right">
-                        {formatCurrency(s.amount)}
-                      </TableCell>
-                      <TableCell className="text-xs text-slate-600">
-                        {formatDate(s.dueDate)}
-                      </TableCell>
-                      <TableCell className="text-center">
-                        <Badge variant="success" className="text-[10px] font-bold">
-                          {s.status}
-                        </Badge>
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </div>
-          </CardContent>
-        </Card>
-      )}
+      {/* Complete Fee Structure Management Directory */}
+      <FeeStructuresTable refreshTrigger={tableRefreshKey} className="mt-6" />
     </div>
   );
 }

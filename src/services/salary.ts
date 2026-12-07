@@ -12,7 +12,6 @@ import {
 import { resolveAdminSchoolId } from "./teachers";
 import { employeesService } from "./employees";
 import { teachersService } from "./teachers";
-import { getAllStaffForSalary } from "@/data/salary";
 
 export { resolveAdminSchoolId };
 
@@ -122,30 +121,12 @@ export const salaryService = {
             name: t.name,
             designation: `${t.subject || ""} Teacher`.trim(),
             department: "Teaching",
-            basicSalary: 35000,
+            basicSalary: 0,
           });
         }
       });
     } catch {
       // ignore
-    }
-
-    // Fallback to static staff list if none resolved from API
-    if (map.size === 0) {
-      try {
-        const fallbacks = getAllStaffForSalary();
-        fallbacks.forEach((s) => {
-          map.set(s.employeeId.toUpperCase(), {
-            employeeId: s.employeeId,
-            name: s.name,
-            designation: s.designation,
-            department: s.department,
-            basicSalary: s.basicSalary,
-          });
-        });
-      } catch {
-        // ignore
-      }
     }
 
     return Array.from(map.values()).sort((a, b) => a.employeeId.localeCompare(b.employeeId));

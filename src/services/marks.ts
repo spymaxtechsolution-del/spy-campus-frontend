@@ -1,6 +1,8 @@
 import {
   getTeacherClassStudents,
   saveStudentMarks,
+  getTeacherAllMarks,
+  updateTeacherStudentMarks,
   getAdminClassResults,
   getAdminStudentSubjectMarks,
   getAdminStudentMarksheet,
@@ -10,6 +12,11 @@ import {
   type ApiTeacherClassStudent,
   type SaveStudentMarksPayload,
   type SaveStudentMarksResponseData,
+  type ApiTeacherMarkEntry,
+  type ApiTeacherStudentWithMarks,
+  type GetTeacherAllMarksParams,
+  type UpdateTeacherStudentMarksPayload,
+  type UpdateTeacherStudentMarksResponseData,
   type ApiClassResultsData,
   type ApiClassResultsStudent,
   type ApiStudentSubjectMarksData,
@@ -24,6 +31,11 @@ export type {
   ApiTeacherClassStudent,
   SaveStudentMarksPayload,
   SaveStudentMarksResponseData,
+  ApiTeacherMarkEntry,
+  ApiTeacherStudentWithMarks,
+  GetTeacherAllMarksParams,
+  UpdateTeacherStudentMarksPayload,
+  UpdateTeacherStudentMarksResponseData,
   ApiClassResultsData,
   ApiClassResultsStudent,
   ApiStudentSubjectMarksData,
@@ -53,6 +65,37 @@ export const teacherMarksService = {
     }
     const data = (res.data && (res.data as any).data !== undefined ? (res.data as any).data : res.data) as SaveStudentMarksResponseData;
     const message = res.data?.message || "Student marks saved successfully";
+    return { data, message };
+  },
+
+  async getAllMarks(
+    params: GetTeacherAllMarksParams
+  ): Promise<ApiTeacherStudentWithMarks[]> {
+    const res = await getTeacherAllMarks(params);
+    if (res.data && (res.data as any).success === false) {
+      throw new Error(res.data.message || "Failed to fetch students with marks");
+    }
+    const data =
+      res.data && (res.data as any).data !== undefined
+        ? (res.data as any).data
+        : res.data;
+    return Array.isArray(data) ? data : [];
+  },
+
+  async updateMarks(
+    id: number | string,
+    payload: UpdateTeacherStudentMarksPayload
+  ): Promise<{ data: UpdateTeacherStudentMarksResponseData; message: string }> {
+    const res = await updateTeacherStudentMarks(id, payload);
+    if (res.data && (res.data as any).success === false) {
+      throw new Error(res.data.message || "Failed to update student marks");
+    }
+    const data = (
+      res.data && (res.data as any).data !== undefined
+        ? (res.data as any).data
+        : res.data
+    ) as UpdateTeacherStudentMarksResponseData;
+    const message = res.data?.message || "Student marks updated successfully";
     return { data, message };
   },
 };

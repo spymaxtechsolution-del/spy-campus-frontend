@@ -14,7 +14,6 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { usePagination } from "@/hooks/usePagination";
 import { studentsService } from "@/services/students";
-import { classes } from "@/data/classes";
 import { useClasses } from "@/hooks/useClasses";
 import { initials } from "@/lib/utils";
 import { useToast } from "@/components/ui/toast";
@@ -49,13 +48,11 @@ export default function StudentsListPage() {
 
   const { classes: apiClasses } = useClasses();
   const eligibleClasses = React.useMemo(() => {
-    return apiClasses.length > 0
-      ? apiClasses.map((c) => ({
-          id: c.classId,
-          name: c.className,
-          section: c.section,
-        }))
-      : classes.filter((c) => !["Nursery", "LKG", "UKG"].includes(c.name));
+    return apiClasses.map((c) => ({
+      id: c.classId,
+      name: c.className,
+      section: c.section,
+    }));
   }, [apiClasses]);
 
   const filtered = React.useMemo(() => {

@@ -5,15 +5,12 @@ import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { CalendarClock, Clock, MapPin, User } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
-import { getStudentById, students } from "@/data/students";
-import { getStoredExams } from "@/data/exams";
 import { formatDate } from "@/lib/utils";
 import type { ExamSchedule } from "@/types";
 import { examsService } from "@/services/exams";
 
 export default function StudentExamsPage() {
   const { user } = useAuth();
-  const student = getStudentById(user?.studentId ?? "") ?? students[0];
   const [loading, setLoading] = React.useState(true);
   const [examList, setExamList] = React.useState<ExamSchedule[]>([]);
   const [isFromApi, setIsFromApi] = React.useState(false);
@@ -25,8 +22,8 @@ export default function StudentExamsPage() {
       setExamList(data);
       setIsFromApi(true);
     } catch (err) {
-      console.warn("Failed to fetch student exams from API, using fallback:", err);
-      setExamList(getStoredExams());
+      console.warn("Failed to fetch student exams from API:", err);
+      setExamList([]);
       setIsFromApi(false);
     } finally {
       setLoading(false);
@@ -46,22 +43,13 @@ export default function StudentExamsPage() {
     };
   }, [fetchExams]);
 
-  const myExams = React.useMemo(() => {
-    if (isFromApi) return examList;
-    const matched = examList.filter(
-      (e) =>
-        e.classId === student.classId ||
-        e.className === `${student.className}-${student.section}` ||
-        e.className.startsWith(student.className)
-    );
-    return matched.length > 0 ? matched : examList;
-  }, [isFromApi, examList, student.classId, student.className, student.section]);
+  const myExams = examList;
 
   return (
     <div>
       <PageHeader
         title="Examinations"
-        description={`Upcoming exam schedule for Class ${student.className}-${student.section}.`}
+        description="Upcoming exam schedule for your class."
       />
       {loading ? (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">

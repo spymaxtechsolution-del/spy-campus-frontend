@@ -182,6 +182,20 @@ export function getAdminStudentProfile(studentId: string, schoolId: string) {
   });
 }
 
+export interface UpdateStudentPayload {
+  classSection: string;
+  rollNumber: string;
+  phone: string;
+}
+
+/**
+ * PUT /admin/students/{studentId}
+ * Requires Authorization: Bearer <ADMIN_TOKEN>
+ */
+export function updateStudent(studentId: string, data: UpdateStudentPayload) {
+  return apiClient.put<ApiEnvelope<null>>(`/admin/students/${encodeURIComponent(studentId)}`, data);
+}
+
 /**
  * DELETE /admin/students/{studentId}?schoolId={schoolId}
  * Requires Authorization: Bearer <ADMIN_TOKEN>

@@ -33,12 +33,39 @@ export interface FeeStructureData {
   status: string;
 }
 
+export interface UpdateFeeStructurePayload {
+  amount: number;
+  dueDate: string;
+}
+
 /**
  * POST /api/admin/fees/structure
  * Requires Admin Bearer Token
  */
 export function createAdminFeeStructure(payload: CreateFeeStructurePayload) {
   return apiClient.post<ApiEnvelope<FeeStructureData>>("/admin/fees/structure", payload);
+}
+
+/**
+ * GET /api/admin/fees/structure
+ * Requires Admin Bearer Token
+ */
+export function getAdminFeeStructures() {
+  return apiClient.get<ApiEnvelope<FeeStructureData[]>>("/admin/fees/structure");
+}
+
+/**
+ * PUT /api/admin/fees/structure/{feeId}
+ * Requires Admin Bearer Token
+ */
+export function updateAdminFeeStructure(
+  feeId: string,
+  payload: UpdateFeeStructurePayload
+) {
+  return apiClient.put<ApiEnvelope<FeeStructureData>>(
+    `/admin/fees/structure/${encodeURIComponent(feeId)}`,
+    payload
+  );
 }
 
 // ============================================================================

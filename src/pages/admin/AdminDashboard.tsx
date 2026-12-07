@@ -21,15 +21,6 @@ import { StatCard } from "@/components/shared/StatCard";
 import { ChartCard, PageHeader } from "@/components/shared/Shared";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import {
-  totalStudents, totalTeachers, totalEmployees, totalClasses,
-  presentToday, absentToday, pendingFeesCount, upcomingExamsCount, classDistribution,
-} from "@/data/stats";
-import { fees as demoFees } from "@/data/fees";
-import { weeklyAttendanceTrend, monthlyFeeCollection, examPerformance } from "@/data/attendance";
-import { recentActivity } from "@/data/activity";
-import { exams } from "@/data/exams";
-import { notices } from "@/data/notices";
 import { formatDate, formatCurrency } from "@/lib/utils";
 
 const ACTIVITY_ICON: Record<string, React.ElementType> = {
@@ -255,24 +246,16 @@ export default function AdminDashboard() {
     return () => window.removeEventListener("employees-updated", refreshEmployees);
   }, []);
 
-  // Compute raw target values
-  const rawStudentCount = liveStudentCount !== null ? liveStudentCount : totalStudents;
-  const rawTeacherCount = liveTeacherCount !== null ? liveTeacherCount : totalTeachers;
-  const rawEmployeeCount = liveEmployeeCount !== null ? liveEmployeeCount : totalEmployees;
-  const rawClassCount = liveClasses.length > 0 ? liveClasses.length : totalClasses;
-  const rawPresentCount = liveAttendanceSummary !== null ? liveAttendanceSummary.totalPresentToday : presentToday;
-  const rawAbsentCount = liveAttendanceSummary !== null ? liveAttendanceSummary.totalAbsentToday : absentToday;
-
-  const fallbackTotalPending = React.useMemo(() => {
-    return demoFees.reduce((sum, f) => sum + (Number(f.pending) || 0), 0);
-  }, []);
-  const fallbackPendingCount = React.useMemo(() => {
-    return demoFees.filter((f) => f.status === "Pending" || f.status === "Overdue").length;
-  }, []);
-
-  const rawTotalPending = liveTotalPending !== null ? liveTotalPending : fallbackTotalPending;
-  const rawPendingCount = livePendingCount !== null ? livePendingCount : fallbackPendingCount;
-  const rawExamsCount = liveExams.length > 0 ? liveExams.length : upcomingExamsCount;
+  // Compute raw target values from live backend APIs
+  const rawStudentCount = liveStudentCount ?? 0;
+  const rawTeacherCount = liveTeacherCount ?? 0;
+  const rawEmployeeCount = liveEmployeeCount ?? 0;
+  const rawClassCount = liveClasses.length;
+  const rawPresentCount = liveAttendanceSummary?.totalPresentToday ?? 0;
+  const rawAbsentCount = liveAttendanceSummary?.totalAbsentToday ?? 0;
+  const rawTotalPending = liveTotalPending ?? 0;
+  const rawPendingCount = livePendingCount ?? 0;
+  const rawExamsCount = liveExams.length;
 
   // Animate numeric statistics smoothly
   const animatedStudents = useAnimatedNumber(rawStudentCount);
@@ -294,9 +277,20 @@ export default function AdminDashboard() {
   const displayedTotalPending = formatCurrency(animatedTotalPending);
   const displayedUpcomingExamsCount = animatedUpcomingExams.toLocaleString("en-IN");
 
-  const chartTrend = liveWeeklyTrend.length > 0 ? liveWeeklyTrend : weeklyAttendanceTrend;
-  const displayedExams = liveExams.length > 0 ? liveExams : exams;
-  const displayedNotices = liveNotices.length > 0 ? liveNotices : notices;
+  const chartTrend = liveWeeklyTrend;
+  const displayedExams = liveExams;
+  const displayedNotices = liveNotices;
+  const classDistribution = React.useMemo(
+    () =>
+      liveClasses.map((c) => ({
+        name: `${c.className}-${c.section}`,
+        students: c.totalStudents || 0,
+      })),
+    [liveClasses]
+  );
+  const monthlyFeeCollection: { month: string; collected: number }[] = [];
+  const examPerformance: { exam: string; average: number }[] = [];
+  const recentActivity: { id: string; type: string; message: string; timestamp: string }[] = [];
 
   const presentPercentage = liveAttendanceSummary
     ? Math.round(
@@ -304,7 +298,7 @@ export default function AdminDashboard() {
           (liveAttendanceSummary.totalPresentToday + liveAttendanceSummary.totalAbsentToday || 1)) *
           100
       )
-    : 93.1;
+    : 0;
 
   const adminFirstName = user?.name ? user.name.split(" ")[0] : "Admin";
   const todayFormatted = new Date().toLocaleDateString("en-GB", {
@@ -321,8 +315,8 @@ export default function AdminDashboard() {
       />
 
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <StatCard label="Total Students" value={displayedStudentCount} icon={Users} tone="navy" trend={{ value: "4.2%", positive: true }} />
-        <StatCard label="Total Teachers" value={displayedTeacherCount} icon={GraduationCap} tone="sky" trend={{ value: "2 new", positive: true }} />
+        <StatCard label="Total Students" value={displayedStudentCount} icon={Users} tone="navy" />
+        <StatCard label="Total Teachers" value={displayedTeacherCount} icon={GraduationCap} tone="sky" />
         <StatCard label="Total Employees" value={displayedEmployeeCount} icon={Briefcase} tone="gold" />
         <StatCard label="Total Classes" value={displayedClassCount} icon={School} tone="navy" />
         <StatCard label="Present Today" value={displayedPresent} icon={UserCheck} tone="success" trend={{ value: `${presentPercentage}%`, positive: true }} />
@@ -413,20 +407,24 @@ export default function AdminDashboard() {
             <CardTitle>Recent Activity</CardTitle>
           </CardHeader>
           <CardContent className="space-y-1">
-            {recentActivity.map((a) => {
-              const Icon = ACTIVITY_ICON[a.type];
-              return (
-                <div key={a.id} className="flex items-start gap-3 rounded-lg px-1 py-2.5 hover:bg-navy-50/60">
-                  <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-navy-50 text-navy-600">
-                    <Icon className="h-4 w-4" />
+            {recentActivity.length === 0 ? (
+              <p className="py-6 text-center text-xs text-slate-400">No recent activity recorded yet.</p>
+            ) : (
+              recentActivity.map((a) => {
+                const Icon = ACTIVITY_ICON[a.type] || UserPlus;
+                return (
+                  <div key={a.id} className="flex items-start gap-3 rounded-lg px-1 py-2.5 hover:bg-navy-50/60">
+                    <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-navy-50 text-navy-600">
+                      <Icon className="h-4 w-4" />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <p className="text-sm text-navy-800">{a.message}</p>
+                      <p className="text-xs text-slate-400">{timeAgo(a.timestamp)}</p>
+                    </div>
                   </div>
-                  <div className="min-w-0 flex-1">
-                    <p className="text-sm text-navy-800">{a.message}</p>
-                    <p className="text-xs text-slate-400">{timeAgo(a.timestamp)}</p>
-                  </div>
-                </div>
-              );
-            })}
+                );
+              })
+            )}
           </CardContent>
         </Card>
 
@@ -440,15 +438,19 @@ export default function AdminDashboard() {
                 <CalendarClock className="h-3.5 w-3.5" /> Exams
               </p>
               <div className="space-y-2">
-                {displayedExams.slice(0, 2).map((e) => (
-                  <div key={e.id} className="flex items-center justify-between rounded-lg bg-navy-50/60 px-3 py-2">
-                    <div>
-                      <p className="text-sm font-medium text-navy-800">{e.subject}</p>
-                      <p className="text-xs text-slate-500">{e.className} · {e.room}</p>
+                {displayedExams.length === 0 ? (
+                  <p className="text-xs text-slate-400">No upcoming exams scheduled.</p>
+                ) : (
+                  displayedExams.slice(0, 2).map((e) => (
+                    <div key={e.id} className="flex items-center justify-between rounded-lg bg-navy-50/60 px-3 py-2">
+                      <div>
+                        <p className="text-sm font-medium text-navy-800">{e.subject}</p>
+                        <p className="text-xs text-slate-500">{e.className} · {e.room}</p>
+                      </div>
+                      <Badge variant="sky">{formatDate(e.date, { day: "2-digit", month: "short" })}</Badge>
                     </div>
-                    <Badge variant="sky">{formatDate(e.date, { day: "2-digit", month: "short" })}</Badge>
-                  </div>
-                ))}
+                  ))
+                )}
               </div>
             </div>
             <div>
@@ -456,14 +458,18 @@ export default function AdminDashboard() {
                 <PartyPopper className="h-3.5 w-3.5" /> Events &amp; Notices
               </p>
               <div className="space-y-2">
-                {displayedNotices.slice(0, 3).map((n) => (
-                  <div key={n.id} className="flex items-center justify-between rounded-lg bg-navy-50/60 px-3 py-2">
-                    <p className="truncate pr-2 text-sm font-medium text-navy-800">{n.title}</p>
-                    <Badge variant={n.category === "Urgent" ? "error" : "gold"}>
-                      {formatDate(n.date, { day: "2-digit", month: "short" })}
-                    </Badge>
-                  </div>
-                ))}
+                {displayedNotices.length === 0 ? (
+                  <p className="text-xs text-slate-400">No notices available.</p>
+                ) : (
+                  displayedNotices.slice(0, 3).map((n) => (
+                    <div key={n.id} className="flex items-center justify-between rounded-lg bg-navy-50/60 px-3 py-2">
+                      <p className="truncate pr-2 text-sm font-medium text-navy-800">{n.title}</p>
+                      <Badge variant={n.category === "Urgent" ? "error" : "gold"}>
+                        {formatDate(n.date, { day: "2-digit", month: "short" })}
+                      </Badge>
+                    </div>
+                  ))
+                )}
               </div>
             </div>
           </CardContent>

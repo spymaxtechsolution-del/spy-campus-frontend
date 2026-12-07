@@ -11,10 +11,6 @@ import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAuth } from "@/context/AuthContext";
 import { useTeacherStudents } from "@/context/TeacherStudentsContext";
-import { teachers } from "@/data/teachers";
-import { classes } from "@/data/classes";
-import { homework } from "@/data/homework";
-import { exams } from "@/data/exams";
 import { formatDate } from "@/lib/utils";
 import type { ExamSchedule, HomeworkItem } from "@/types";
 import { examsService } from "@/services/exams";
@@ -36,14 +32,10 @@ export default function TeacherDashboard() {
   const [teacherExams, setTeacherExams] = React.useState<ExamSchedule[]>([]);
   const [teacherHomework, setTeacherHomework] = React.useState<HomeworkItem[]>([]);
 
-  const teacher = teachers.find((t) => t.id === user?.teacherId) ?? teachers[0];
-  const myClass = classes.find((c) => teacher.assignedClasses.includes(`${c.name}-${c.section}`));
-  const classDisplay = myStudents[0]?.classSection || (myClass ? `${myClass.name}-${myClass.section}` : "—");
-  const fallbackHomework = homework.filter((h) => h.classId === myClass?.id && h.status === "Pending");
-  const displayedHomework = teacherHomework.length > 0 ? teacherHomework : homework.filter((h) => h.classId === myClass?.id);
-  const pendingHomework = teacherHomework.length > 0 ? teacherHomework.filter((h) => h.status === "Pending") : fallbackHomework;
-  const fallbackExams = exams.filter((e) => e.classId === myClass?.id);
-  const displayedExams = teacherExams.length > 0 ? teacherExams : fallbackExams;
+  const classDisplay = teacherProfile?.assignClass || myStudents[0]?.classSection || "—";
+  const displayedHomework = teacherHomework;
+  const pendingHomework = teacherHomework.filter((h) => h.status === "Pending");
+  const displayedExams = teacherExams;
 
   React.useEffect(() => {
     let isMounted = true;
@@ -106,12 +98,12 @@ export default function TeacherDashboard() {
   }, [user]);
 
   const totalAssigned = summary ? summary.totalStudents : myStudents.length;
-  const presentCount = summary ? summary.totalPresent : Math.round(myStudents.length * 0.91);
+  const presentCount = summary ? summary.totalPresent : 0;
   const absentCount = summary ? summary.totalAbsent : Math.max(0, totalAssigned - presentCount);
 
-  const teacherName = teacherProfile?.name || user?.name || teacher.name;
+  const teacherName = teacherProfile?.name || user?.name || "Teacher";
   const teacherFirstName = teacherName.split(" ")[0];
-  const teacherSubject = teacherProfile?.subject || teacher.subject;
+  const teacherSubject = teacherProfile?.subject || "—";
   const teacherClass = teacherProfile?.assignClass || classDisplay;
 
   return (
@@ -123,7 +115,7 @@ export default function TeacherDashboard() {
 
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-3 xl:grid-cols-6">
         <StatCard label="Assigned Students" value={totalAssigned} icon={Users} tone="navy" />
-        <StatCard label="Today's Classes" value={5} icon={CalendarDays} tone="sky" />
+        <StatCard label="Today's Classes" value={teacherProfile?.assignClass ? 1 : 0} icon={CalendarDays} tone="sky" />
         <StatCard label="Present Students" value={presentCount} icon={UserCheck} tone="success" />
         <StatCard label="Absent Students" value={absentCount} icon={UserX} tone="error" />
         <StatCard label="Pending Homework" value={pendingHomework.length} icon={BookOpen} tone="warning" />

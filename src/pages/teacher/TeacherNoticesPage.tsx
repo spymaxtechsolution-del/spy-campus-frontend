@@ -5,7 +5,6 @@ import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Megaphone, Calendar, Users2, ArrowRight } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
-import { getStoredNotices } from "@/data/notices";
 import { formatDate } from "@/lib/utils";
 import { NoticeDetailsModal } from "@/components/notices/NoticeDetailsModal";
 import { noticesService, normalizeCategory } from "@/services/notices";
@@ -33,8 +32,8 @@ export default function TeacherNoticesPage() {
       setNoticesList(data);
       setIsFromApi(true);
     } catch (err) {
-      console.warn("Failed to fetch teacher notices from API, using fallback:", err);
-      setNoticesList(getStoredNotices());
+      console.warn("Failed to fetch teacher notices from API:", err);
+      setNoticesList([]);
       setIsFromApi(false);
     } finally {
       setLoading(false);

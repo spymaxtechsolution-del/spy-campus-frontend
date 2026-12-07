@@ -19,10 +19,6 @@ import {
   resolveStudentId,
 } from "./attendance";
 import type { HomeworkItem } from "@/types";
-import {
-  getStoredHomework,
-  saveStoredHomework,
-} from "@/data/homework";
 
 export {
   getAdminHomework,
@@ -50,12 +46,12 @@ export type {
 export function mapApiHomeworkToHomeworkItem(item: ApiHomeworkItem): HomeworkItem {
   const rawClass = item.className || "";
   let name = rawClass;
-  let section = "A";
+  let section = "";
 
   if (rawClass.includes("-")) {
     const parts = rawClass.split("-");
     name = parts[0] || rawClass;
-    section = parts[1] || "A";
+    section = parts[1] || "";
   }
 
   const pUpper = (item.priority || "").toUpperCase();
@@ -89,23 +85,14 @@ export const homeworkService = {
     const sId = schoolId || resolveStudentSchoolId();
     const stId = studentId || resolveStudentId();
     if (!sId || !stId) {
-      return getStoredHomework();
+      return [];
     }
 
-    try {
-      const res = await getStudentHomework(sId, stId);
-      if (res.data.success && Array.isArray(res.data.data)) {
-        const mapped = res.data.data.map(mapApiHomeworkToHomeworkItem);
-        if (mapped.length > 0) {
-          saveStoredHomework(mapped);
-          return mapped;
-        }
-      }
-      return getStoredHomework();
-    } catch (err) {
-      console.warn("Failed to fetch student homework from backend API, using local fallback:", err);
-      return getStoredHomework();
+    const res = await getStudentHomework(sId, stId);
+    if (res.data.success && Array.isArray(res.data.data)) {
+      return res.data.data.map(mapApiHomeworkToHomeworkItem);
     }
+    return [];
   },
 
   // --- Teacher ---
@@ -117,7 +104,7 @@ export const homeworkService = {
     if (typeof window !== "undefined") {
       window.dispatchEvent(new Event("homework-updated"));
     }
-    const data = (res.data && (res.data as any).data) ? (res.data as any).data : res.data;
+    const data = res.data && (res.data as any).data ? (res.data as any).data : res.data;
     return (data || {}) as CreateTeacherHomeworkResponseData;
   },
 
@@ -125,22 +112,14 @@ export const homeworkService = {
     const sId = schoolId || resolveTeacherSchoolId();
     const tId = teacherId || resolveTeacherId();
     if (!sId || !tId) {
-      return getStoredHomework();
+      return [];
     }
 
-    try {
-      const res = await getTeacherHomework(sId, tId);
-      if (res.data.success && Array.isArray(res.data.data)) {
-        const mapped = res.data.data.map(mapApiHomeworkToHomeworkItem);
-        if (mapped.length > 0) {
-          return mapped;
-        }
-      }
-      return getStoredHomework();
-    } catch (err) {
-      console.warn("Failed to fetch teacher homework from backend API, using local fallback:", err);
-      return getStoredHomework();
+    const res = await getTeacherHomework(sId, tId);
+    if (res.data.success && Array.isArray(res.data.data)) {
+      return res.data.data.map(mapApiHomeworkToHomeworkItem);
     }
+    return [];
   },
 
   async completeTeacherHomework(homeworkId: string, schoolId?: string, teacherId?: string): Promise<void> {
@@ -171,21 +150,13 @@ export const homeworkService = {
   async getAdminHomework(schoolId?: string): Promise<HomeworkItem[]> {
     const sId = schoolId || (await resolveAdminSchoolId());
     if (!sId) {
-      return getStoredHomework();
+      return [];
     }
 
-    try {
-      const res = await getAdminHomework(sId);
-      if (res.data.success && Array.isArray(res.data.data)) {
-        const mapped = res.data.data.map(mapApiHomeworkToHomeworkItem);
-        if (mapped.length > 0) {
-          return mapped;
-        }
-      }
-      return getStoredHomework();
-    } catch (err) {
-      console.warn("Failed to fetch admin homework from backend API, using local fallback:", err);
-      return getStoredHomework();
+    const res = await getAdminHomework(sId);
+    if (res.data.success && Array.isArray(res.data.data)) {
+      return res.data.data.map(mapApiHomeworkToHomeworkItem);
     }
+    return [];
   },
 };

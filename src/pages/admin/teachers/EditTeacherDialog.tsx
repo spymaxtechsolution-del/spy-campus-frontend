@@ -9,8 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "@/components/ui/select";
 import { FormField, FormSection } from "@/components/shared/FormField";
-import { teacherSubjects } from "@/data/names";
-import { classes } from "@/data/classes";
+import { teacherSubjects } from "@/constants/options";
 import { useClasses } from "@/hooks/useClasses";
 import { teachersService } from "@/services/teachers";
 import { useToast } from "@/components/ui/toast";
@@ -50,13 +49,11 @@ export function EditTeacherDialog({
 
   const { classes: apiClasses } = useClasses();
   const availableClasses = React.useMemo(() => {
-    return apiClasses.length > 0
-      ? apiClasses.map((c) => ({
-          id: c.classId,
-          name: c.className,
-          section: c.section,
-        }))
-      : classes;
+    return apiClasses.map((c) => ({
+      id: c.classId,
+      name: c.className,
+      section: c.section,
+    }));
   }, [apiClasses]);
 
   React.useEffect(() => {

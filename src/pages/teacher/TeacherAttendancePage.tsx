@@ -16,9 +16,7 @@ import {
   resolveTeacherId,
   type TeacherAttendanceSummaryData,
 } from "@/services/attendance";
-import { teachers } from "@/data/teachers";
-import { classes } from "@/data/classes";
-import { teacherSubjects } from "@/data/names";
+import { teacherSubjects } from "@/constants/options";
 import { useToast } from "@/components/ui/toast";
 import type { AttendanceStatus } from "@/types";
 
@@ -38,12 +36,10 @@ const STATUS_OPTIONS: { value: AttendanceStatus; icon: React.ElementType; active
 export default function TeacherAttendancePage() {
   const { user } = useAuth();
   const { students: assignedStudents, loading } = useTeacherStudents();
-  const teacher = teachers.find((t) => t.id === user?.teacherId) ?? teachers[0];
-  const myClass = classes.find((c) => teacher.assignedClasses.includes(`${c.name}-${c.section}`)) ?? classes[0];
 
-  const classDisplay = assignedStudents[0]?.classSection || `${myClass.name}-${myClass.section}`;
+  const classDisplay = assignedStudents[0]?.classSection || "—";
   const [date, setDate] = React.useState(new Date().toISOString().slice(0, 10));
-  const [subject, setSubject] = React.useState(teacher.subject);
+  const [subject, setSubject] = React.useState(teacherSubjects[0] || "Mathematics");
   const [rows, setRows] = React.useState<TeacherAttendanceRow[]>([]);
   const [saving, setSaving] = React.useState(false);
   const [summary, setSummary] = React.useState<TeacherAttendanceSummaryData | null>(null);

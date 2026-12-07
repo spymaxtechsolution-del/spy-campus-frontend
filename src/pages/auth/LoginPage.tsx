@@ -9,8 +9,8 @@ import { cn } from "@/lib/utils";
 import { useAuth } from "@/context/AuthContext";
 import { useToast } from "@/components/ui/toast";
 import type { Role } from "@/types";
-import { DEMO_USERS } from "@/data/demo-users";
 import spyCampusLogo from "@/assets/spy-campus-logo.jpg";
+import { ForgotPasswordFlow } from "./ForgotPasswordFlow";
 
 const ROLES: { value: Role; label: string; icon: React.ElementType }[] = [
   { value: "admin", label: "Admin", icon: ShieldCheck },
@@ -26,6 +26,7 @@ export default function LoginPage() {
   const [remember, setRemember] = React.useState(true);
   const [submitting, setSubmitting] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
+  const [showForgotPassword, setShowForgotPassword] = React.useState(false);
 
   const { login } = useAuth();
   const { toast } = useToast();
@@ -33,8 +34,8 @@ export default function LoginPage() {
   const location = useLocation();
 
   React.useEffect(() => {
-    document.title = "Login | Spy Campus";
-  }, []);
+    document.title = showForgotPassword ? "Forgot Password | Spy Campus" : "Login | Spy Campus";
+  }, [showForgotPassword]);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -49,11 +50,6 @@ export default function LoginPage() {
     toast({ title: "Welcome back!", description: `Signed in as ${role}.`, variant: "success" });
     const redirectTo = (location.state as { from?: string } | null)?.from ?? `/${role}`;
     navigate(redirectTo, { replace: true });
-  }
-
-  function fillDemo() {
-    setEmail(DEMO_USERS[role].email);
-    setPassword(DEMO_USERS[role].password);
   }
 
   return (
@@ -129,94 +125,110 @@ export default function LoginPage() {
             </div>
           </div>
 
-          <h2 className="font-display text-2xl font-bold text-navy-900">Welcome Back</h2>
-          <p className="mt-1 text-sm text-slate-500">Sign in to access your school dashboard.</p>
+          {showForgotPassword ? (
+            <ForgotPasswordFlow
+              initialRole={role}
+              initialEmail={email}
+              onBackToLogin={(nextRole, prefillEmail) => {
+                if (nextRole) setRole(nextRole);
+                if (prefillEmail) setEmail(prefillEmail);
+                setPassword("");
+                setError(null);
+                setShowForgotPassword(false);
+              }}
+            />
+          ) : (
+            <>
+              <h2 className="font-display text-2xl font-bold text-navy-900">Welcome Back</h2>
+              <p className="mt-1 text-sm text-slate-500">Sign in to access your school dashboard.</p>
 
-          <div className="mt-6 grid grid-cols-3 gap-2 rounded-xl bg-navy-50 p-1.5">
-            {ROLES.map((r) => (
-              <button
-                key={r.value}
-                type="button"
-                onClick={() => {
-                  setRole(r.value);
-                  setError(null);
-                }}
-                className={cn(
-                  "flex flex-col items-center gap-1.5 rounded-lg py-2.5 text-xs font-semibold transition-all",
-                  role === r.value
-                    ? "bg-white text-navy-800 shadow-[var(--shadow-card)] ring-1 ring-navy-100"
-                    : "text-slate-500 hover:text-navy-700"
+              <div className="mt-6 grid grid-cols-3 gap-2 rounded-xl bg-navy-50 p-1.5">
+                {ROLES.map((r) => (
+                  <button
+                    key={r.value}
+                    type="button"
+                    onClick={() => {
+                      setRole(r.value);
+                      setError(null);
+                    }}
+                    className={cn(
+                      "flex flex-col items-center gap-1.5 rounded-lg py-2.5 text-xs font-semibold transition-all",
+                      role === r.value
+                        ? "bg-white text-navy-800 shadow-[var(--shadow-card)] ring-1 ring-navy-100"
+                        : "text-slate-500 hover:text-navy-700"
+                    )}
+                  >
+                    <r.icon className={cn("h-4.5 w-4.5", role === r.value && "text-royal-600")} />
+                    {r.label}
+                  </button>
+                ))}
+              </div>
+
+              <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+                <div className="space-y-1.5">
+                  <Label htmlFor="email">Email / Username</Label>
+                  <Input
+                    id="email"
+                    type="text"
+                    placeholder="Enter your email or username"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    autoComplete="username"
+                  />
+                </div>
+
+                <div className="space-y-1.5">
+                  <div className="flex items-center justify-between">
+                    <Label htmlFor="password">Password</Label>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setError(null);
+                        setShowForgotPassword(true);
+                      }}
+                      className="text-xs font-medium text-royal-600 hover:underline"
+                    >
+                      Forgot password?
+                    </button>
+                  </div>
+                  <div className="relative">
+                    <Input
+                      id="password"
+                      type={showPassword ? "text" : "password"}
+                      placeholder="••••••••"
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      autoComplete="current-password"
+                      className="pr-10"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword((s) => !s)}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-navy-600"
+                      tabIndex={-1}
+                    >
+                      {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                    </button>
+                  </div>
+                </div>
+
+                {error && (
+                  <p className="rounded-lg bg-error-50 px-3 py-2 text-xs font-medium text-error-600">{error}</p>
                 )}
-              >
-                <r.icon className={cn("h-4.5 w-4.5", role === r.value && "text-royal-600")} />
-                {r.label}
-              </button>
-            ))}
-          </div>
 
-          <form onSubmit={handleSubmit} className="mt-6 space-y-4">
-            <div className="space-y-1.5">
-              <Label htmlFor="email">Email / Username</Label>
-              <Input
-                id="email"
-                type="text"
-                placeholder={DEMO_USERS[role].email}
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                autoComplete="username"
-              />
-            </div>
+                <div className="flex items-center justify-between pt-1">
+                  <label className="flex items-center gap-2 text-sm text-slate-600">
+                    <Checkbox checked={remember} onCheckedChange={(v) => setRemember(Boolean(v))} />
+                    Remember me
+                  </label>
+                </div>
 
-            <div className="space-y-1.5">
-              <div className="flex items-center justify-between">
-                <Label htmlFor="password">Password</Label>
-                <button type="button" className="text-xs font-medium text-royal-600 hover:underline">
-                  Forgot password?
-                </button>
-              </div>
-              <div className="relative">
-                <Input
-                  id="password"
-                  type={showPassword ? "text" : "password"}
-                  placeholder="••••••••"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  autoComplete="current-password"
-                  className="pr-10"
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword((s) => !s)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-navy-600"
-                  tabIndex={-1}
-                >
-                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                </button>
-              </div>
-            </div>
-
-            {error && (
-              <p className="rounded-lg bg-error-50 px-3 py-2 text-xs font-medium text-error-600">{error}</p>
-            )}
-
-            <div className="flex items-center justify-between pt-1">
-              <label className="flex items-center gap-2 text-sm text-slate-600">
-                <Checkbox checked={remember} onCheckedChange={(v) => setRemember(Boolean(v))} />
-                Remember me
-              </label>
-              <button type="button" onClick={fillDemo} className="text-xs font-medium text-royal-600 hover:underline">
-                Use demo credentials
-              </button>
-            </div>
-
-            <Button type="submit" variant="primary" size="lg" className="w-full" disabled={submitting}>
-              {submitting ? "Signing in…" : `Login as ${ROLES.find((r) => r.value === role)?.label}`}
-            </Button>
-          </form>
-
-          <p className="mt-6 text-center text-xs text-slate-400">
-            Leave email/password blank and click Login, or use "demo credentials" to explore instantly.
-          </p>
+                <Button type="submit" variant="primary" size="lg" className="w-full" disabled={submitting}>
+                  {submitting ? "Signing in…" : `Login as ${ROLES.find((r) => r.value === role)?.label}`}
+                </Button>
+              </form>
+            </>
+          )}
         </div>
       </div>
     </div>

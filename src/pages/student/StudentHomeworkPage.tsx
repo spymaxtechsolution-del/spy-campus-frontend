@@ -6,9 +6,6 @@ import { Badge } from "@/components/ui/badge";
 import { StatusBadge } from "@/components/shared/DataControls";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { useAuth } from "@/context/AuthContext";
-import { getStudentById, students } from "@/data/students";
-import { demoStudent } from "@/data/demo-users";
-import { getHomeworkForClass, updateHomework } from "@/data/homework";
 import { formatDate } from "@/lib/utils";
 import { HomeworkDetailsModal } from "@/components/homework/HomeworkDetailsModal";
 import { useToast } from "@/components/ui/toast";
@@ -25,26 +22,7 @@ export default function StudentHomeworkPage() {
   const { user } = useAuth();
   const { toast } = useToast();
 
-  const student = React.useMemo(() => {
-    return (
-      (user?.studentId ? getStudentById(user.studentId) : null) ||
-      demoStudent ||
-      students[0] || {
-        id: "STU001",
-        name: user?.name || "Demo Student",
-        className: "8",
-        section: "A",
-        classId: "CLS018",
-        admissionNo: "ADM2001",
-        rollNo: 1,
-        attendancePercent: 92,
-      }
-    );
-  }, [user]);
-
-  const [items, setItems] = React.useState<HomeworkItem[]>(() =>
-    getHomeworkForClass(student?.classId, student?.className, student?.section)
-  );
+  const [items, setItems] = React.useState<HomeworkItem[]>([]);
   const [selected, setSelected] = React.useState<HomeworkItem | null>(null);
 
   React.useEffect(() => {
@@ -64,7 +42,7 @@ export default function StudentHomeworkPage() {
         }
       }
       if (isMounted) {
-        setItems(getHomeworkForClass(student?.classId, student?.className, student?.section));
+        setItems([]);
       }
     };
 
@@ -81,7 +59,7 @@ export default function StudentHomeworkPage() {
       window.removeEventListener("homework-updated", handleUpdate);
       window.removeEventListener("storage", handleUpdate);
     };
-  }, [user?.schoolId, user?.studentId, student?.classId, student?.className, student?.section]);
+  }, [user?.schoolId, user?.studentId]);
 
   function handleToggleStatus(id: string) {
     setItems((prev) =>
@@ -89,7 +67,6 @@ export default function StudentHomeworkPage() {
         if (h.id === id) {
           const nextStatus: HomeworkItem["status"] = h.status === "Pending" ? "Completed" : "Pending";
           const updated: HomeworkItem = { ...h, status: nextStatus };
-          updateHomework(updated);
           if (selected?.id === id) {
             setSelected(updated);
           }
@@ -169,7 +146,7 @@ export default function StudentHomeworkPage() {
     <div>
       <PageHeader
         title="Homework"
-        description={`Assignments, due dates, and submissions for Class ${student.className}-${student.section}.`}
+        description="Assignments, due dates, and submissions for your class."
       />
 
       <Tabs defaultValue="all" className="space-y-4">

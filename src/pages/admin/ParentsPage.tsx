@@ -5,22 +5,49 @@ import { SearchBar, Pagination } from "@/components/shared/DataControls";
 import { Card } from "@/components/ui/card";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/table";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Skeleton } from "@/components/ui/skeleton";
 import { usePagination } from "@/hooks/usePagination";
-import { students } from "@/data/students";
+import { studentsService } from "@/services/students";
 import { initials } from "@/lib/utils";
-
-const parents = students.map((s) => ({
-  id: `PAR-${s.id}`,
-  name: s.fatherName,
-  relation: "Father" as const,
-  phone: s.fatherPhone,
-  email: s.parentEmail,
-  studentName: s.name,
-  className: `${s.className}-${s.section}`,
-}));
+import type { Student } from "@/types";
 
 export default function ParentsPage() {
+  const [studentsList, setStudentsList] = React.useState<Student[]>([]);
+  const [loading, setLoading] = React.useState(true);
   const [query, setQuery] = React.useState("");
+
+  React.useEffect(() => {
+    let active = true;
+    studentsService
+      .list()
+      .then((data) => {
+        if (active) setStudentsList(data);
+      })
+      .catch(() => {
+        if (active) setStudentsList([]);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const parents = React.useMemo(
+    () =>
+      studentsList.map((s) => ({
+        id: `PAR-${s.id}`,
+        name: s.fatherName || `Parent of ${s.name}`,
+        relation: "Parent / Guardian" as const,
+        phone: s.fatherPhone || "—",
+        email: s.parentEmail || "—",
+        studentName: s.name,
+        className: s.section ? `${s.className}-${s.section}` : s.className,
+      })),
+    [studentsList]
+  );
+
   const filtered = parents.filter(
     (p) =>
       query.trim().length === 0 ||
@@ -36,7 +63,13 @@ export default function ParentsPage() {
         <div className="border-b border-navy-100 p-4">
           <SearchBar value={query} onChange={setQuery} placeholder="Search by parent or student name…" className="sm:max-w-sm" />
         </div>
-        {filtered.length === 0 ? (
+        {loading ? (
+          <div className="space-y-3 p-4">
+            {Array.from({ length: 5 }).map((_, i) => (
+              <Skeleton key={i} className="h-10 w-full" />
+            ))}
+          </div>
+        ) : filtered.length === 0 ? (
           <EmptyState icon={UserRound} title="No parents found" />
         ) : (
           <>

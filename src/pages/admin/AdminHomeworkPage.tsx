@@ -5,8 +5,6 @@ import { SearchBar, StatusBadge } from "@/components/shared/DataControls";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "@/components/ui/select";
-import { homework } from "@/data/homework";
-import { classes } from "@/data/classes";
 import { useClasses } from "@/hooks/useClasses";
 import { formatDate } from "@/lib/utils";
 import { HomeworkDetailsModal } from "@/components/homework/HomeworkDetailsModal";
@@ -18,7 +16,7 @@ const PRIORITY_VARIANT = { High: "error", Medium: "warning", Low: "sky" } as con
 
 export default function AdminHomeworkPage() {
   const { user } = useAuth();
-  const [items, setItems] = React.useState<HomeworkItem[]>(homework);
+  const [items, setItems] = React.useState<HomeworkItem[]>([]);
   const [query, setQuery] = React.useState("");
   const [classFilter, setClassFilter] = React.useState("all");
   const [selectedHomework, setSelectedHomework] = React.useState<HomeworkItem | null>(null);
@@ -30,12 +28,13 @@ export default function AdminHomeworkPage() {
         const schoolId = user?.schoolId || (await resolveAdminSchoolId());
         if (schoolId) {
           const data = await homeworkService.getAdminHomework(schoolId);
-          if (isMounted && data.length > 0) {
+          if (isMounted) {
             setItems(data);
           }
         }
       } catch (err) {
         console.error("Failed to load admin homework:", err);
+        if (isMounted) setItems([]);
       }
     };
 
@@ -66,13 +65,8 @@ export default function AdminHomeworkPage() {
       }
     });
 
-    const classSource =
-      apiClasses.length > 0
-        ? apiClasses.map((c) => ({ name: c.className, section: c.section }))
-        : classes;
-
-    classSource.forEach((c) => {
-      const key = `${c.name}-${c.section}`;
+    apiClasses.forEach((c) => {
+      const key = `${c.className}-${c.section}`;
       if (!seen.has(key)) {
         seen.add(key);
         list.push({ key, label: `Class ${key}` });

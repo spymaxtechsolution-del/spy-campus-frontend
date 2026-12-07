@@ -52,7 +52,6 @@ import {
   type CreateEmployeePayload,
   type UpdateEmployeePayload,
 } from "@/services/employees";
-import { getStoredEmployees } from "@/data/employees";
 
 const DEPARTMENTS: Department[] = [
   "Teaching",
@@ -73,7 +72,7 @@ const DESIGNATION_SUGGESTIONS: Record<Department, string[]> = {
 };
 
 export default function EmployeesPage() {
-  const [employees, setEmployees] = React.useState<Employee[]>(() => getStoredEmployees());
+  const [employees, setEmployees] = React.useState<Employee[]>([]);
   const [loading, setLoading] = React.useState(true);
   const [query, setQuery] = React.useState("");
   const [deptFilter, setDeptFilter] = React.useState("all");

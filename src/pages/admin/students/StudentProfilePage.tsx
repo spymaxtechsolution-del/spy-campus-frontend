@@ -1,6 +1,6 @@
 import * as React from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import { ArrowLeft, Phone, Mail, MapPin, Droplet, Cake, Hash } from "lucide-react";
+import { ArrowLeft, Phone, Mail, MapPin, Droplet, Cake, Hash, Pencil } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
@@ -10,16 +10,14 @@ import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@
 import { StatusBadge } from "@/components/shared/DataControls";
 import { EmptyState } from "@/components/shared/Shared";
 import { Skeleton } from "@/components/ui/skeleton";
-import { getAdminStudentProfile } from "@/services/api/admin";
+import { getAdminStudentProfile, type UpdateStudentPayload } from "@/services/api/admin";
 import type { StudentProfileData } from "@/services/api/student";
 import { resolveAdminSchoolId } from "@/services/teachers";
-import { getMarksForStudent } from "@/data/marks";
-import { getHomeworkForClass } from "@/data/homework";
-import { getFeeForStudent } from "@/data/fees";
-import { notices } from "@/data/notices";
 import { initials, formatDate, formatCurrency } from "@/lib/utils";
+import type { MarkEntry, HomeworkItem, FeeRecord, Notice } from "@/types";
 import { useToast } from "@/components/ui/toast";
 import { StudentAdminAvatar } from "@/components/profile/StudentAdminAvatar";
+import { EditStudentDialog } from "./EditStudentDialog";
 
 export default function StudentProfilePage() {
   const { id } = useParams<{ id: string }>();
@@ -28,6 +26,39 @@ export default function StudentProfilePage() {
 
   const [student, setStudent] = React.useState<StudentProfileData | null>(null);
   const [loading, setLoading] = React.useState(true);
+  const [editDialogOpen, setEditDialogOpen] = React.useState(false);
+
+  const handleProfileSaved = React.useCallback(
+    (updatedData: UpdateStudentPayload) => {
+      // Optimistically update the UI immediately
+      setStudent((prev) =>
+        prev
+          ? {
+              ...prev,
+              classSection: updatedData.classSection,
+              rollNumber: updatedData.rollNumber,
+              phone: updatedData.phone,
+            }
+          : null
+      );
+
+      // Silently sync latest data from server
+      if (id) {
+        (async () => {
+          try {
+            const schoolId = await resolveAdminSchoolId();
+            const res = await getAdminStudentProfile(id, schoolId);
+            if (res.data.success && res.data.data) {
+              setStudent(res.data.data);
+            }
+          } catch {
+            // Keep optimistic update if re-fetch fails
+          }
+        })();
+      }
+    },
+    [id]
+  );
 
   React.useEffect(() => {
     if (!id) {
@@ -104,21 +135,26 @@ export default function StudentProfilePage() {
     );
   }
 
-  const marks = getMarksForStudent(student.studentId);
-  const homework = getHomeworkForClass(student.classSection);
-  const fee = getFeeForStudent(student.studentId);
-  const relevantNotices = notices.filter(
-    (n) =>
-      n.targetAudience === "Everyone" ||
-      n.targetAudience === "Students" ||
-      (n.targetAudience === "Specific Class" && n.targetClass === student.classSection)
-  );
+  const marks: MarkEntry[] = [];
+  const homework: HomeworkItem[] = [];
+  const fee: FeeRecord | null = null;
+  const relevantNotices: Notice[] = [];
 
   return (
     <div>
-      <Button variant="ghost" size="sm" className="mb-4" onClick={() => navigate(-1)}>
-        <ArrowLeft className="h-4 w-4" /> Back to Students
-      </Button>
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <Button variant="ghost" size="sm" onClick={() => navigate(-1)}>
+          <ArrowLeft className="h-4 w-4" /> Back to Students
+        </Button>
+        <Button
+          variant="primary"
+          size="sm"
+          className="gap-2"
+          onClick={() => setEditDialogOpen(true)}
+        >
+          <Pencil className="h-4 w-4" /> Edit Profile
+        </Button>
+      </div>
 
       <Card className="mb-5">
         <CardContent className="flex flex-col gap-5 p-6 sm:flex-row sm:items-center">
@@ -131,6 +167,14 @@ export default function StudentProfilePage() {
             <div className="flex flex-wrap items-center gap-2">
               <h2 className="font-display text-xl font-bold text-navy-900">{student.studentName}</h2>
               <StatusBadge status="Active" />
+              <Button
+                variant="outline"
+                size="sm"
+                className="h-7 px-2 text-xs gap-1.5"
+                onClick={() => setEditDialogOpen(true)}
+              >
+                <Pencil className="h-3 w-3" /> Edit
+              </Button>
             </div>
             <p className="text-sm text-slate-500">
               {student.admissionNumber || student.studentId} · Class {student.classSection} · Roll No. {student.rollNumber}
@@ -302,6 +346,13 @@ export default function StudentProfilePage() {
           </div>
         </TabsContent>
       </Tabs>
+
+      <EditStudentDialog
+        open={editDialogOpen}
+        onOpenChange={setEditDialogOpen}
+        student={student}
+        onSaved={handleProfileSaved}
+      />
     </div>
   );
 }

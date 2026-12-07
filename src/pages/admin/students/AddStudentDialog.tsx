@@ -9,7 +9,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "@/components/ui/select";
 import { FormField, FormSection } from "@/components/shared/FormField";
-import { classes } from "@/data/classes";
 import { useClasses } from "@/hooks/useClasses";
 import { studentsService } from "@/services/students";
 import { useToast } from "@/components/ui/toast";
@@ -90,13 +89,11 @@ export function AddStudentDialog({
 
   const { classes: apiClasses } = useClasses();
   const eligibleClasses = React.useMemo(() => {
-    return apiClasses.length > 0
-      ? apiClasses.map((c) => ({
-          id: c.classId,
-          name: c.className,
-          section: c.section,
-        }))
-      : classes.filter((c) => !["Nursery", "LKG", "UKG"].includes(c.name));
+    return apiClasses.map((c) => ({
+      id: c.classId,
+      name: c.className,
+      section: c.section,
+    }));
   }, [apiClasses]);
 
   async function onSubmit(values: FormValues) {

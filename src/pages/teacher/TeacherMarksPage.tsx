@@ -33,7 +33,9 @@ import { getTeacherSchoolId } from "@/services/api/client";
 import {
   teacherMarksService,
   type ApiTeacherClassStudent,
+  type ApiTeacherStudentWithMarks,
   type SaveStudentMarksResponseData,
+  type UpdateTeacherStudentMarksResponseData,
 } from "@/services/marks";
 import {
   teacherClassesService,
@@ -41,6 +43,9 @@ import {
   formatClassOptionText,
   type TeacherClassData,
 } from "@/services/teacherClasses";
+import { examsService } from "@/services/exams";
+import { getTeacherProfile } from "@/services/api/teacher";
+import { TeacherMarksTable } from "./TeacherMarksTable";
 import { initials } from "@/lib/utils";
 import { useToast } from "@/components/ui/toast";
 
@@ -79,16 +84,29 @@ export default function TeacherMarksPage() {
   const [customClass, setCustomClass] = React.useState<string>("");
   const [isCustomClass, setIsCustomClass] = React.useState<boolean>(false);
 
-  const [subject, setSubject] = React.useState<string>("English");
-  const [examName, setExamName] = React.useState<string>("First Term Examination");
+  const [subject, setSubject] = React.useState<string>("");
+  const [examName, setExamName] = React.useState<string>("");
+  const [isCustomSubject, setIsCustomSubject] = React.useState<boolean>(false);
+  const [isCustomExam, setIsCustomExam] = React.useState<boolean>(false);
+  const [subjectOptions, setSubjectOptions] = React.useState<string[]>([]);
+  const [examOptions, setExamOptions] = React.useState<string[]>([]);
+  const [isLoadingContextMeta, setIsLoadingContextMeta] = React.useState<boolean>(true);
+  const userTouchedSubjectRef = React.useRef<boolean>(false);
+  const userTouchedExamRef = React.useRef<boolean>(false);
+
   const [maximumMarks, setMaximumMarks] = React.useState<number>(90);
   const [obtainedMarks, setObtainedMarks] = React.useState<number | "">("");
 
-  // Student list state
+  // Student list state (for marks entry dropdown)
   const [students, setStudents] = React.useState<ApiTeacherClassStudent[]>([]);
   const [selectedStudentId, setSelectedStudentId] = React.useState<string>("");
   const [studentName, setStudentName] = React.useState<string>("");
   const [rollNo, setRollNo] = React.useState<string>("");
+
+  // All Students with Marks state (GET /api/teacher/marks/all)
+  const [studentsWithMarks, setStudentsWithMarks] = React.useState<ApiTeacherStudentWithMarks[]>([]);
+  const [isLoadingMarks, setIsLoadingMarks] = React.useState<boolean>(false);
+  const [marksError, setMarksError] = React.useState<string | null>(null);
 
   // Loading & Submission states
   const [isLoadingStudents, setIsLoadingStudents] = React.useState<boolean>(false);
@@ -146,6 +164,183 @@ export default function TeacherMarksPage() {
   React.useEffect(() => {
     loadClasses();
   }, [loadClasses]);
+
+  // Dynamically load Examinations and Teacher Subjects from backend APIs
+  React.useEffect(() => {
+    let active = true;
+    setIsLoadingContextMeta(true);
+
+    Promise.allSettled([
+      examsService.getTeacherExams(schoolId, user?.teacherId),
+      getTeacherProfile(schoolId),
+    ])
+      .then(([examsRes, profileRes]) => {
+        if (!active) return;
+
+        const examSet = new Set<string>();
+        const subjectSet = new Set<string>();
+
+        if (profileRes.status === "fulfilled" && profileRes.value.data?.success && profileRes.value.data?.data) {
+          const profSub = profileRes.value.data.data.subject;
+          if (profSub) {
+            profSub
+              .split(/[,/&]+/)
+              .map((s) => s.trim())
+              .filter(Boolean)
+              .forEach((s) => subjectSet.add(s));
+          }
+        }
+
+        if (examsRes.status === "fulfilled" && Array.isArray(examsRes.value)) {
+          examsRes.value.forEach((ex) => {
+            if (ex.examName && ex.examName.trim()) {
+              examSet.add(ex.examName.trim());
+            }
+            if (ex.subject && ex.subject.trim()) {
+              subjectSet.add(ex.subject.trim());
+            }
+          });
+        }
+
+        const resolvedExams = examSet.size > 0 ? Array.from(examSet) : COMMON_EXAMS;
+        const resolvedSubjects = subjectSet.size > 0 ? Array.from(subjectSet) : COMMON_SUBJECTS;
+
+        setExamOptions(resolvedExams);
+        setSubjectOptions(resolvedSubjects);
+
+        if (!userTouchedExamRef.current && resolvedExams.length > 0) {
+          setExamName((prev) => prev || resolvedExams[0]);
+        }
+        if (!userTouchedSubjectRef.current && resolvedSubjects.length > 0) {
+          setSubject((prev) => prev || resolvedSubjects[0]);
+        }
+      })
+      .finally(() => {
+        if (active) setIsLoadingContextMeta(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [schoolId, user?.teacherId]);
+
+  // Fetch all students with marks via GET /api/teacher/marks/all
+  const fetchAllMarks = React.useCallback(
+    async (cls: string, exam: string, subj: string) => {
+      const cleanCls = cls.trim();
+      const cleanExam = exam.trim();
+      const cleanSubj = subj.trim();
+
+      if (!cleanCls || !cleanExam || !cleanSubj) {
+        setStudentsWithMarks([]);
+        setMarksError(null);
+        return;
+      }
+
+      setIsLoadingMarks(true);
+      setMarksError(null);
+
+      try {
+        const list = await teacherMarksService.getAllMarks({
+          className: cleanCls,
+          examName: cleanExam,
+          subject: cleanSubj,
+        });
+        setStudentsWithMarks(list);
+      } catch (err: any) {
+        console.error("Failed to fetch students with marks:", err);
+        const status = err?.response?.status;
+        let msg =
+          err?.response?.data?.message ||
+          err?.response?.data?.error ||
+          err?.message ||
+          "Failed to load student marks from server.";
+
+        if (!err?.response) {
+          msg = "Network error: Unable to reach the server.";
+        } else if (status === 401) {
+          msg = "Unauthorized: Your teacher session has expired. Please log in again.";
+        } else if (status === 403) {
+          msg = "Access denied: You are not authorized to view marks for this class.";
+        } else if (status >= 500) {
+          msg = "Internal server error occurred while fetching student marks.";
+        }
+
+        setMarksError(msg);
+        setStudentsWithMarks([]);
+      } finally {
+        setIsLoadingMarks(false);
+      }
+    },
+    []
+  );
+
+  React.useEffect(() => {
+    if (!activeClassName.trim() || !examName.trim() || !subject.trim()) {
+      setStudentsWithMarks([]);
+      return;
+    }
+
+    const timer = window.setTimeout(() => {
+      fetchAllMarks(activeClassName, examName, subject);
+    }, isCustomClass || isCustomSubject || isCustomExam ? 350 : 0);
+
+    return () => {
+      window.clearTimeout(timer);
+    };
+  }, [activeClassName, examName, subject, isCustomClass, isCustomSubject, isCustomExam, fetchAllMarks]);
+
+  // Immediately update the matching student's marks record after PUT /api/teacher/marks/{id}
+  const handleMarksUpdated = React.useCallback(
+    (updated: UpdateTeacherStudentMarksResponseData) => {
+      setStudentsWithMarks((prev) =>
+        prev.map((st) => {
+          const matchesMarkId = Array.isArray(st.marks) && st.marks.some((m) => m.id === updated.id);
+          if (!matchesMarkId && st.studentId !== updated.studentId) {
+            return st;
+          }
+
+          const nextMarks = (st.marks || []).map((m) =>
+            m.id === updated.id
+              ? {
+                  ...m,
+                  subject: updated.subject ?? m.subject,
+                  examName: updated.examName ?? m.examName,
+                  maximumMarks: updated.maximumMarks,
+                  obtainedMarks: updated.obtainedMarks,
+                  percentage: updated.percentage,
+                  grade: updated.grade,
+                  result: updated.result,
+                }
+              : m
+          );
+
+          const totalMax = nextMarks.reduce(
+            (sum, m) => sum + (Number(m.maximumMarks) || 0),
+            0
+          );
+          const totalObt = nextMarks.reduce(
+            (sum, m) => sum + (Number(m.obtainedMarks) || 0),
+            0
+          );
+
+          return {
+            ...st,
+            marks: nextMarks,
+            totalMaximumMarks: totalMax,
+            totalObtainedMarks: totalObt,
+            overallPercentage:
+              nextMarks.length === 1 ? updated.percentage : st.overallPercentage,
+            overallGrade:
+              nextMarks.length === 1 ? updated.grade : st.overallGrade,
+            overallResult:
+              nextMarks.length === 1 ? updated.result : st.overallResult,
+          };
+        })
+      );
+    },
+    []
+  );
 
   // Fetch students when active class changes
   const fetchStudents = React.useCallback(
@@ -281,6 +476,9 @@ export default function TeacherMarksPage() {
       setLastSavedResult(result.data);
       setSessionEntries((prev) => [result.data, ...prev.filter((entry) => !(entry.studentId === result.data.studentId && entry.subject === result.data.subject && entry.examName === result.data.examName))]);
 
+      // Refresh full marks table so newly entered marks appear immediately with their backend ID
+      fetchAllMarks(activeClassName, examName, subject);
+
       // Keep class, subject, exam, and maxMarks; reset student selection for next entry
       setSelectedStudentId("");
       setStudentName("");
@@ -415,58 +613,153 @@ export default function TeacherMarksPage() {
 
             {/* Subject */}
             <div className="space-y-1.5">
-              <Label className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-                Subject
-              </Label>
-              <div className="relative">
-                <input
-                  list="subjects-list"
-                  value={subject}
-                  onChange={(e) => setSubject(e.target.value)}
-                  placeholder="Select or type subject"
-                  className="h-9 w-full rounded-md border border-navy-200 bg-white px-3 py-1.5 text-xs font-medium text-navy-900 focus:border-navy-400 focus:outline-none"
-                />
-                <datalist id="subjects-list">
-                  {COMMON_SUBJECTS.map((sub) => (
-                    <option key={sub} value={sub} />
-                  ))}
-                </datalist>
+              <div className="flex items-center justify-between">
+                <Label htmlFor="teacher-subject-select" className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                  Subject
+                </Label>
+                {isLoadingContextMeta && (
+                  <span className="text-[10px] text-royal-600 flex items-center gap-1 font-medium">
+                    <RotateCw className="h-3 w-3 animate-spin" /> Loading…
+                  </span>
+                )}
               </div>
+              {!isCustomSubject ? (
+                <select
+                  id="teacher-subject-select"
+                  value={subject}
+                  onChange={(e) => {
+                    userTouchedSubjectRef.current = true;
+                    if (e.target.value === "__custom__") {
+                      setIsCustomSubject(true);
+                      setSubject("");
+                    } else {
+                      setSubject(e.target.value);
+                    }
+                  }}
+                  className="h-9 w-full rounded-md border border-navy-200 bg-white px-3 py-1.5 text-xs font-semibold text-navy-900 focus:border-navy-400 focus:outline-none"
+                >
+                  {subjectOptions.length === 0 ? (
+                    <option value="">Select Subject</option>
+                  ) : (
+                    subjectOptions.map((sub) => (
+                      <option key={sub} value={sub}>
+                        {sub}
+                      </option>
+                    ))
+                  )}
+                  <option value="__custom__">+ Enter Custom Subject…</option>
+                </select>
+              ) : (
+                <div className="flex gap-2">
+                  <Input
+                    placeholder="e.g. Chemistry"
+                    value={subject}
+                    onChange={(e) => {
+                      userTouchedSubjectRef.current = true;
+                      setSubject(e.target.value);
+                    }}
+                    className="h-9 text-xs font-semibold"
+                  />
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => {
+                      setIsCustomSubject(false);
+                      if (subjectOptions.length > 0) {
+                        setSubject(subjectOptions[0]);
+                      }
+                    }}
+                    className="h-9 text-xs shrink-0"
+                  >
+                    List
+                  </Button>
+                </div>
+              )}
             </div>
 
             {/* Examination */}
             <div className="space-y-1.5">
-              <Label className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-                Examination
-              </Label>
-              <div className="relative">
-                <input
-                  list="exams-list"
-                  value={examName}
-                  onChange={(e) => setExamName(e.target.value)}
-                  placeholder="Select or type exam name"
-                  className="h-9 w-full rounded-md border border-navy-200 bg-white px-3 py-1.5 text-xs font-medium text-navy-900 focus:border-navy-400 focus:outline-none"
-                />
-                <datalist id="exams-list">
-                  {COMMON_EXAMS.map((ex) => (
-                    <option key={ex} value={ex} />
-                  ))}
-                </datalist>
+              <div className="flex items-center justify-between">
+                <Label htmlFor="teacher-exam-select" className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                  Examination
+                </Label>
+                {isLoadingContextMeta && (
+                  <span className="text-[10px] text-royal-600 flex items-center gap-1 font-medium">
+                    <RotateCw className="h-3 w-3 animate-spin" /> Loading…
+                  </span>
+                )}
               </div>
+              {!isCustomExam ? (
+                <select
+                  id="teacher-exam-select"
+                  value={examName}
+                  onChange={(e) => {
+                    userTouchedExamRef.current = true;
+                    if (e.target.value === "__custom__") {
+                      setIsCustomExam(true);
+                      setExamName("");
+                    } else {
+                      setExamName(e.target.value);
+                    }
+                  }}
+                  className="h-9 w-full rounded-md border border-navy-200 bg-white px-3 py-1.5 text-xs font-semibold text-navy-900 focus:border-navy-400 focus:outline-none"
+                >
+                  {examOptions.length === 0 ? (
+                    <option value="">Select Examination</option>
+                  ) : (
+                    examOptions.map((ex) => (
+                      <option key={ex} value={ex}>
+                        {ex}
+                      </option>
+                    ))
+                  )}
+                  <option value="__custom__">+ Enter Custom Exam…</option>
+                </select>
+              ) : (
+                <div className="flex gap-2">
+                  <Input
+                    placeholder="e.g. First Term Examination"
+                    value={examName}
+                    onChange={(e) => {
+                      userTouchedExamRef.current = true;
+                      setExamName(e.target.value);
+                    }}
+                    className="h-9 text-xs font-semibold"
+                  />
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => {
+                      setIsCustomExam(false);
+                      if (examOptions.length > 0) {
+                        setExamName(examOptions[0]);
+                      }
+                    }}
+                    className="h-9 text-xs shrink-0"
+                  >
+                    List
+                  </Button>
+                </div>
+              )}
             </div>
 
-            {/* Refresh Class Students Button */}
+            {/* Refresh Class Students & Marks Button */}
             <div className="flex gap-2">
               <Button
                 type="button"
                 variant="outline"
                 size="sm"
-                onClick={() => fetchStudents(activeClassName)}
-                disabled={isLoadingStudents || !activeClassName}
+                onClick={() => {
+                  fetchStudents(activeClassName);
+                  fetchAllMarks(activeClassName, examName, subject);
+                }}
+                disabled={isLoadingStudents || isLoadingMarks || !activeClassName}
                 className="h-9 w-full gap-1.5 text-xs text-navy-800 border-navy-200 hover:bg-navy-50"
               >
-                <RotateCw className={`h-3.5 w-3.5 ${isLoadingStudents ? "animate-spin text-royal-600" : ""}`} />
-                <span>Reload Roster ({students.length})</span>
+                <RotateCw className={`h-3.5 w-3.5 ${(isLoadingStudents || isLoadingMarks) ? "animate-spin text-royal-600" : ""}`} />
+                <span>Reload Data ({studentsWithMarks.length || students.length})</span>
               </Button>
             </div>
           </div>
@@ -758,6 +1051,18 @@ export default function TeacherMarksPage() {
           </div>
         </div>
       </div>
+
+      {/* Class Student Marks & Update Table (GET /api/teacher/marks/all & PUT /api/teacher/marks/{id}) */}
+      <TeacherMarksTable
+        studentsWithMarks={studentsWithMarks}
+        loading={isLoadingMarks}
+        error={marksError}
+        selectedClass={activeClassName}
+        selectedExam={examName}
+        selectedSubject={subject}
+        onRefresh={() => fetchAllMarks(activeClassName, examName, subject)}
+        onMarksUpdated={handleMarksUpdated}
+      />
 
       {/* Session Marks Entry History Table */}
       {sessionEntries.length > 0 && (

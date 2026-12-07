@@ -3,9 +3,11 @@ import {
   createStudent,
   getStudents,
   getAdminStudentProfile,
+  updateStudent,
   deleteStudent,
   getStudentCount,
   type CreateStudentPayload,
+  type UpdateStudentPayload,
   type ApiStudentListItem,
 } from "./api/admin";
 import type { StudentProfileData } from "./api/student";
@@ -122,6 +124,11 @@ export const studentsService = {
 
   async create(data: CreateStudentPayload) {
     const res = await createStudent(data);
+    return res.data;
+  },
+
+  async update(studentId: string, data: UpdateStudentPayload) {
+    const res = await updateStudent(studentId, data);
     return res.data;
   },
 

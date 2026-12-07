@@ -269,8 +269,23 @@ export function isPublicAuthEndpoint(url?: string): boolean {
     path === "/api/student/auth/login" ||
     path === "student/auth/login" ||
     path === "api/student/auth/login" ||
+    path === "/auth/forgot-password" ||
+    path === "/api/auth/forgot-password" ||
+    path === "auth/forgot-password" ||
+    path === "api/auth/forgot-password" ||
+    path === "/auth/verify-reset-otp" ||
+    path === "/api/auth/verify-reset-otp" ||
+    path === "auth/verify-reset-otp" ||
+    path === "api/auth/verify-reset-otp" ||
+    path === "/auth/reset-password" ||
+    path === "/api/auth/reset-password" ||
+    path === "auth/reset-password" ||
+    path === "api/auth/reset-password" ||
     path.endsWith("/auth/login") ||
-    path.endsWith("/auth/register")
+    path.endsWith("/auth/register") ||
+    path.endsWith("/auth/forgot-password") ||
+    path.endsWith("/auth/verify-reset-otp") ||
+    path.endsWith("/auth/reset-password")
   );
 }
 
@@ -342,19 +357,16 @@ apiClient.interceptors.response.use(
   (error) => {
     if (error.response?.status === 401) {
       const url = error.config?.url ?? "";
-      if (url.startsWith("/student") || url.startsWith("/api/student")) {
-        removeStudentSession();
-      } else if (url.startsWith("/teacher") || url.startsWith("/api/teacher")) {
-        removeTeacherSession();
-      } else if (url.startsWith("/admin") || url.startsWith("/api/admin") || url.startsWith("/auth")) {
-        removeAdminSession();
+      if (!isPublicAuthEndpoint(url)) {
+        if (url.startsWith("/student") || url.startsWith("/api/student")) {
+          removeStudentSession();
+        } else if (url.startsWith("/teacher") || url.startsWith("/api/teacher")) {
+          removeTeacherSession();
+        } else if (url.startsWith("/admin") || url.startsWith("/api/admin") || url.startsWith("/auth")) {
+          removeAdminSession();
+        }
       }
     }
     return Promise.reject(error);
   }
 );
-
-/** Simulated network latency for the mock data layer during frontend-first development. */
-export function mockDelay<T>(data: T, ms = 350): Promise<T> {
-  return new Promise((resolve) => setTimeout(() => resolve(data), ms));
-}

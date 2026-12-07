@@ -16,8 +16,6 @@ import {
   DialogFooter,
 } from "@/components/ui/dialog";
 import { FormField } from "@/components/shared/FormField";
-import { getStoredNotices } from "@/data/notices";
-import { classes } from "@/data/classes";
 import { useClasses } from "@/hooks/useClasses";
 import { formatDate } from "@/lib/utils";
 import { useToast } from "@/components/ui/toast";
@@ -39,13 +37,11 @@ export default function NoticesPage() {
   const { user } = useAuth();
   const { classes: apiClasses } = useClasses();
   const availableClasses = React.useMemo(() => {
-    return apiClasses.length > 0
-      ? apiClasses.map((c) => ({
-          id: c.classId,
-          name: c.className,
-          section: c.section,
-        }))
-      : classes;
+    return apiClasses.map((c) => ({
+      id: c.classId,
+      name: c.className,
+      section: c.section,
+    }));
   }, [apiClasses]);
 
   const [noticesList, setNoticesList] = React.useState<Notice[]>([]);
@@ -70,8 +66,8 @@ export default function NoticesPage() {
       const data = await noticesService.getAdminNotices(sId);
       setNoticesList(data);
     } catch (err) {
-      console.warn("Failed to fetch notices from API, using fallback:", err);
-      setNoticesList(getStoredNotices());
+      console.warn("Failed to fetch notices from API:", err);
+      setNoticesList([]);
     } finally {
       setLoading(false);
     }

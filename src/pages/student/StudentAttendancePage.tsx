@@ -5,8 +5,6 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAuth } from "@/context/AuthContext";
-import { getStudentById } from "@/data/students";
-import { weeklyAttendanceTrend } from "@/data/attendance";
 import {
   attendanceService,
   resolveStudentSchoolId,
@@ -19,7 +17,6 @@ export default function StudentAttendancePage() {
   const [attendance, setAttendance] = React.useState<StudentAttendanceData | null>(null);
   const [loading, setLoading] = React.useState(true);
 
-  const student = getStudentById(user?.studentId ?? "");
 
   React.useEffect(() => {
     let isMounted = true;
@@ -45,10 +42,10 @@ export default function StudentAttendancePage() {
     };
   }, [user]);
 
-  const totalDays = attendance ? attendance.totalAttendanceDays : 180;
-  const presentDays = attendance ? attendance.presentDays : Math.round(((student?.attendancePercent ?? 100) / 100) * totalDays);
-  const absentDays = attendance ? attendance.absentDays : totalDays - presentDays;
-  const attendancePct = attendance ? attendance.attendancePercentage : (student?.attendancePercent ?? 100);
+  const totalDays = attendance ? attendance.totalAttendanceDays : 0;
+  const presentDays = attendance ? attendance.presentDays : 0;
+  const absentDays = attendance ? attendance.absentDays : 0;
+  const attendancePct = attendance ? attendance.attendancePercentage : 0;
 
   const pieData = [
     { name: "Present", value: Math.max(0, presentDays) },
@@ -130,7 +127,7 @@ export default function StudentAttendancePage() {
           <CardHeader><CardTitle>Weekly Trend</CardTitle></CardHeader>
           <CardContent>
             <ResponsiveContainer width="100%" height={280}>
-              <BarChart data={weeklyAttendanceTrend}>
+              <BarChart data={[]}>
                 <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#d7e0f4" />
                 <XAxis dataKey="day" tick={{ fontSize: 12, fill: "#64748b" }} axisLine={false} tickLine={false} />
                 <YAxis tick={{ fontSize: 12, fill: "#64748b" }} axisLine={false} tickLine={false} />

@@ -18,8 +18,6 @@ import {
   type AdminClassSnapshotData,
   type AdminWeeklyAttendanceItem,
 } from "@/services/attendance";
-import { weeklyAttendanceTrend as fallbackWeeklyTrend } from "@/data/attendance";
-import { totalStudents as fallbackTotalStudents, presentToday as fallbackPresent, absentToday as fallbackAbsent } from "@/data/stats";
 
 export default function AdminAttendancePage() {
   const { user } = useAuth();
@@ -132,16 +130,16 @@ export default function AdminAttendancePage() {
       ? totalStudentsCount.toLocaleString("en-IN")
       : summary
       ? (summary.totalPresentToday + summary.totalAbsentToday + summary.totalLateToday).toLocaleString("en-IN")
-      : fallbackTotalStudents.toLocaleString("en-IN");
+      : "0";
 
   const displayedPresent =
-    summary !== null ? summary.totalPresentToday.toLocaleString("en-IN") : fallbackPresent.toLocaleString("en-IN");
+    summary !== null ? summary.totalPresentToday.toLocaleString("en-IN") : "0";
   const displayedAbsent =
-    summary !== null ? summary.totalAbsentToday.toLocaleString("en-IN") : fallbackAbsent.toLocaleString("en-IN");
+    summary !== null ? summary.totalAbsentToday.toLocaleString("en-IN") : "0";
   const displayedLate = summary !== null ? summary.totalLateToday.toLocaleString("en-IN") : "0";
 
   // Chart data
-  const chartData = weeklyTrend.length > 0 ? weeklyTrend : fallbackWeeklyTrend;
+  const chartData = weeklyTrend;
 
   // Available class names for filter
   const availableClassNames = React.useMemo(() => {

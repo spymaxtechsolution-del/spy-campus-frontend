@@ -39,9 +39,7 @@ import { useToast } from "@/components/ui/toast";
 import { useAuth } from "@/context/AuthContext";
 import { examsService } from "@/services/exams";
 import { teachersService, resolveAdminSchoolId } from "@/services/teachers";
-import { classes } from "@/data/classes";
 import { useClasses } from "@/hooks/useClasses";
-import { teachers as fallbackTeachers } from "@/data/teachers";
 import { formatDate } from "@/lib/utils";
 import type { ExamSchedule, Teacher } from "@/types";
 
@@ -98,13 +96,11 @@ export default function ExaminationsPage() {
 
   const { classes: apiClasses } = useClasses({ schoolId: resolvedSchoolId || undefined });
   const availableClasses = React.useMemo(() => {
-    return apiClasses.length > 0
-      ? apiClasses.map((c) => ({
-          id: c.classId,
-          name: c.className,
-          section: c.section,
-        }))
-      : classes;
+    return apiClasses.map((c) => ({
+      id: c.classId,
+      name: c.className,
+      section: c.section,
+    }));
   }, [apiClasses]);
 
   const [examList, setExamList] = React.useState<ExamSchedule[]>([]);
@@ -121,7 +117,9 @@ export default function ExaminationsPage() {
   const [deleteTarget, setDeleteTarget] = React.useState<{ id: string; subject: string } | null>(null);
   const [deleting, setDeleting] = React.useState(false);
 
-  const initialClassName = classes[0] ? `${classes[0].name}-${classes[0].section}` : "6-B";
+  const initialClassName = apiClasses[0]
+    ? `${apiClasses[0].className}-${apiClasses[0].section}`
+    : "";
 
   const [formData, setFormData] = React.useState({
     examName: "Mid-Term Examination",
@@ -154,7 +152,7 @@ export default function ExaminationsPage() {
     };
   }, []);
 
-  const availableTeachers = teachersList.length > 0 ? teachersList : fallbackTeachers;
+  const availableTeachers = teachersList;
 
   // Set default teacher ID once available
   React.useEffect(() => {
@@ -460,7 +458,7 @@ export default function ExaminationsPage() {
                         <div className="flex items-center gap-1.5 text-navy-900">
                           <User className="h-3.5 w-3.5 text-royal-600" />
                           <span className="font-medium">
-                            {e.assignedTeacher || "Anita Bose"}
+                            {e.assignedTeacher || "—"}
                           </span>
                         </div>
                       </TableCell>

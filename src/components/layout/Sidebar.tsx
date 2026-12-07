@@ -2,7 +2,7 @@ import { NavLink } from "react-router-dom";
 import {
   LayoutDashboard, Users, GraduationCap, School, CalendarCheck, Wallet,
   BookOpen, FileEdit, ClipboardList, Megaphone, Briefcase, Banknote,
-  UserRound, BarChart3, Settings, X, ShieldCheck, Receipt, Mail,
+  UserRound, BarChart3, Settings, X, ShieldCheck, Receipt, Mail, LifeBuoy,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { Role } from "@/types";
@@ -31,6 +31,7 @@ const adminNav: NavItem[] = [
   { label: "Salary", to: "/admin/salary", icon: Banknote },
   { label: "Parents", to: "/admin/parents", icon: UserRound },
   { label: "Reports", to: "/admin/reports", icon: BarChart3 },
+  { label: "Support & Query", to: "/admin/support-queries", icon: LifeBuoy },
   { label: "Settings", to: "/admin/settings", icon: Settings },
   { label: "Profile", to: "/admin/profile", icon: UserRound },
 ];

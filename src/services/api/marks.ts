@@ -88,6 +88,100 @@ export function saveStudentMarks(payload: SaveStudentMarksPayload) {
   );
 }
 
+export interface ApiTeacherMarkEntry {
+  id: number;
+  subject: string;
+  examName: string;
+  maximumMarks: number;
+  obtainedMarks: number;
+  percentage: number;
+  grade: string;
+  result: string;
+  enteredByTeacherId?: string;
+}
+
+export interface ApiTeacherStudentWithMarks {
+  studentId: string;
+  studentName: string;
+  rollNo?: string;
+  rollNumber?: string;
+  className: string;
+  totalMaximumMarks?: number;
+  totalObtainedMarks?: number;
+  overallPercentage?: number;
+  overallGrade?: string;
+  overallResult?: string;
+  totalSubjects?: number;
+  marks: ApiTeacherMarkEntry[];
+}
+
+export interface GetTeacherAllMarksParams {
+  className: string;
+  examName: string;
+  subject: string;
+}
+
+export interface UpdateTeacherStudentMarksPayload {
+  obtainedMarks: number;
+  maximumMarks: number;
+}
+
+export interface UpdateTeacherStudentMarksResponseData {
+  id: number;
+  studentId: string;
+  rollNo?: string;
+  rollNumber?: string;
+  studentName: string;
+  className: string;
+  subject: string;
+  examName: string;
+  maximumMarks: number;
+  obtainedMarks: number;
+  percentage: number;
+  grade: string;
+  result: string;
+}
+
+/**
+ * GET /api/teacher/marks/all?className={className}&examName={examName}&subject={subject}
+ * Requires Teacher Bearer Token
+ */
+export function getTeacherAllMarks(params: GetTeacherAllMarksParams) {
+  const token = getTeacherToken();
+  return apiClient.get<ApiEnvelope<ApiTeacherStudentWithMarks[]>>(
+    "/teacher/marks/all",
+    {
+      params: {
+        className: params.className,
+        examName: params.examName,
+        subject: params.subject,
+      },
+      headers: authHeader(token),
+    }
+  );
+}
+
+/**
+ * PUT /api/teacher/marks/{id}
+ * Requires Teacher Bearer Token
+ */
+export function updateTeacherStudentMarks(
+  id: number | string,
+  payload: UpdateTeacherStudentMarksPayload
+) {
+  const token = getTeacherToken();
+  return apiClient.put<ApiEnvelope<UpdateTeacherStudentMarksResponseData>>(
+    `/teacher/marks/${encodeURIComponent(String(id))}`,
+    {
+      obtainedMarks: payload.obtainedMarks,
+      maximumMarks: payload.maximumMarks,
+    },
+    {
+      headers: authHeader(token),
+    }
+  );
+}
+
 // --------------------------------------------------
 // 2. ADMIN MARKS & RESULTS TYPES & APIS
 // --------------------------------------------------

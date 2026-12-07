@@ -1,6 +1,6 @@
 import * as React from "react";
 import { useNavigate } from "react-router-dom";
-import { ShieldCheck } from "lucide-react";
+import { ShieldCheck, Phone, MessageCircle, Mail } from "lucide-react";
 import { PageHeader } from "@/components/shared/Shared";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
@@ -25,7 +25,7 @@ export default function SettingsPage() {
       <Tabs defaultValue="school">
         <TabsList>
           <TabsTrigger value="school">School Profile</TabsTrigger>
-          <TabsTrigger value="academic">Academic</TabsTrigger>
+          <TabsTrigger value="academic">Contact Us</TabsTrigger>
           <TabsTrigger value="notifications">Notifications</TabsTrigger>
         </TabsList>
 
@@ -68,19 +68,19 @@ export default function SettingsPage() {
 
               <div className="space-y-1.5">
                 <Label htmlFor="school-name">School Name</Label>
-                <Input id="school-name" defaultValue="Spy Campus Public School" />
+                <Input id="school-name" placeholder="Enter school name" />
               </div>
               <div className="space-y-1.5">
                 <Label htmlFor="school-tagline">Tagline</Label>
-                <Input id="school-tagline" defaultValue="Excellence in Education" />
+                <Input id="school-tagline" placeholder="Enter school tagline" />
               </div>
               <div className="space-y-1.5">
                 <Label htmlFor="school-email">Contact Email</Label>
-                <Input id="school-email" defaultValue="admin@spycampus.edu.in" />
+                <Input id="school-email" placeholder="Enter contact email" />
               </div>
               <div className="space-y-1.5">
                 <Label htmlFor="school-phone">Contact Phone</Label>
-                <Input id="school-phone" defaultValue="9876543210" />
+                <Input id="school-phone" placeholder="Enter contact phone" />
               </div>
               <div className="sm:col-span-2">
                 <Button variant="primary" onClick={() => toast({ title: "Settings saved", variant: "success" })}>
@@ -94,22 +94,55 @@ export default function SettingsPage() {
         <TabsContent value="academic">
           <Card>
             <CardHeader>
-              <CardTitle>Academic Year</CardTitle>
-              <CardDescription>Set the currently active academic year and grading scheme.</CardDescription>
+              <CardTitle>Contact Us</CardTitle>
+              <CardDescription>Get in touch with Spy Max Tech Solution support and assistance.</CardDescription>
             </CardHeader>
-            <CardContent className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <div className="space-y-1.5">
-                <Label htmlFor="ac-year">Current Academic Year</Label>
-                <Input id="ac-year" defaultValue="2025-26" />
+            <CardContent className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+              <div className="flex items-start gap-3 rounded-xl border border-navy-100 bg-navy-50/40 p-4">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-royal-50 text-royal-600">
+                  <Phone className="h-5 w-5" />
+                </div>
+                <div className="min-w-0">
+                  <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Contact No</p>
+                  <a
+                    href="tel:8002003248"
+                    className="mt-1 block font-mono text-sm font-bold text-navy-900 hover:text-royal-600 hover:underline"
+                  >
+                    8002003248
+                  </a>
+                </div>
               </div>
-              <div className="space-y-1.5">
-                <Label htmlFor="pass-mark">Minimum Passing Marks (%)</Label>
-                <Input id="pass-mark" type="number" defaultValue={33} />
+
+              <div className="flex items-start gap-3 rounded-xl border border-navy-100 bg-navy-50/40 p-4">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600">
+                  <MessageCircle className="h-5 w-5" />
+                </div>
+                <div className="min-w-0">
+                  <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">WhatsApp No</p>
+                  <a
+                    href="https://wa.me/918002003248"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-1 block font-mono text-sm font-bold text-navy-900 hover:text-emerald-600 hover:underline"
+                  >
+                    8002003248
+                  </a>
+                </div>
               </div>
-              <div className="sm:col-span-2">
-                <Button variant="primary" onClick={() => toast({ title: "Settings saved", variant: "success" })}>
-                  Save Changes
-                </Button>
+
+              <div className="flex items-start gap-3 rounded-xl border border-navy-100 bg-navy-50/40 p-4">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-navy-100 text-navy-700">
+                  <Mail className="h-5 w-5" />
+                </div>
+                <div className="min-w-0">
+                  <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Email Id</p>
+                  <a
+                    href="mailto:spymaxtechsolution@gmail.com"
+                    className="mt-1 block break-all text-sm font-bold text-navy-900 hover:text-royal-600 hover:underline"
+                  >
+                    spymaxtechsolution@gmail.com
+                  </a>
+                </div>
               </div>
             </CardContent>
           </Card>

@@ -30,6 +30,7 @@ const EmployeesPage = React.lazy(() => import("@/pages/admin/EmployeesPage"));
 const SalaryPage = React.lazy(() => import("@/pages/admin/SalaryPage"));
 const ParentsPage = React.lazy(() => import("@/pages/admin/ParentsPage"));
 const ReportsPage = React.lazy(() => import("@/pages/admin/ReportsPage"));
+const SupportQueryPage = React.lazy(() => import("@/pages/admin/support-query/SupportQueryPage"));
 const SettingsPage = React.lazy(() => import("@/pages/admin/SettingsPage"));
 const AdminProfilePage = React.lazy(() => import("@/pages/admin/AdminProfilePage"));
 
@@ -94,6 +95,7 @@ function AppRoutes() {
             <Route path="/admin/salary" element={<SalaryPage />} />
             <Route path="/admin/parents" element={<ParentsPage />} />
             <Route path="/admin/reports" element={<ReportsPage />} />
+            <Route path="/admin/support-queries" element={<SupportQueryPage />} />
             <Route path="/admin/settings" element={<SettingsPage />} />
             <Route path="/admin/profile" element={<AdminProfilePage />} />
           </Route>

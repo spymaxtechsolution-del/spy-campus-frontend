@@ -33,7 +33,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { usePagination } from "@/hooks/usePagination";
 import { formatCurrency, formatDate } from "@/lib/utils";
-import { classNames } from "@/data/classes";
+import { classNames } from "@/constants/options";
 import { useClasses } from "@/hooks/useClasses";
 import {
   feeManagementService,
@@ -44,6 +44,7 @@ import { FeeReceiptModal } from "@/components/fees/FeeReceiptModal";
 import { feesService, type AdminAllFeeRecord } from "@/services/fees";
 import { resolveAdminSchoolId } from "@/services/teachers";
 import { useToast } from "@/components/ui/toast";
+import { FeeStructuresTable } from "./fees/FeeStructuresTable";
 
 type ActiveTab = "records" | "receipts" | "structures";
 
@@ -251,14 +252,43 @@ export default function FeesPage() {
 
       {/* Fee Records Section */}
       <div className="space-y-4">
-        {/* Section Header */}
+        {/* Section Header with View Switching */}
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-navy-100 pb-2">
-          <div className="inline-flex items-center gap-2 rounded-lg bg-navy-900 px-3.5 py-2 text-sm font-semibold text-white shadow-sm">
-            <Wallet className="h-4 w-4" />
-            <span>Student Fee Records</span>
-            <span className="ml-1 rounded-full bg-navy-800 px-2 py-0.5 text-[11px] text-gold-300">
-              {feeRecords.length}
-            </span>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setActiveTab("records")}
+              className={`inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-sm font-semibold transition-colors ${
+                activeTab === "records"
+                  ? "bg-navy-900 text-white shadow-sm"
+                  : "text-slate-600 hover:bg-navy-50 hover:text-navy-900"
+              }`}
+            >
+              <Wallet className="h-4 w-4" />
+              <span>Student Fee Records</span>
+              <span
+                className={`ml-1 rounded-full px-2 py-0.5 text-[11px] ${
+                  activeTab === "records"
+                    ? "bg-navy-800 text-gold-300"
+                    : "bg-navy-100 text-navy-700"
+                }`}
+              >
+                {feeRecords.length}
+              </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setActiveTab("structures")}
+              className={`inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-sm font-semibold transition-colors ${
+                activeTab === "structures"
+                  ? "bg-navy-900 text-white shadow-sm"
+                  : "text-slate-600 hover:bg-navy-50 hover:text-navy-900"
+              }`}
+            >
+              <FileSpreadsheet className="h-4 w-4" />
+              <span>Fee Structures</span>
+            </button>
           </div>
         </div>
 
@@ -554,103 +584,7 @@ export default function FeesPage() {
 
         {/* TAB 3: Fee Structures */}
         {activeTab === "structures" && (
-          <Card className="animate-in-fade shadow-card">
-            <CardHeader className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-navy-100 pb-3">
-              <div>
-                <CardTitle className="text-base font-bold text-navy-900">
-                  Configured Fee Structures
-                </CardTitle>
-                <CardDescription className="text-xs">
-                  Active fee components and schedules applicable to classes across the institution.
-                </CardDescription>
-              </div>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => navigate("/admin/fees/add")}
-                className="gap-1.5 self-start sm:self-auto"
-              >
-                <PlusCircle className="h-3.5 w-3.5 text-royal-600" />
-                <span>Configure New Fee</span>
-              </Button>
-            </CardHeader>
-
-            {loading ? (
-              <div className="p-8 text-center text-sm text-slate-500">Loading fee structures…</div>
-            ) : structures.length === 0 ? (
-              <EmptyState
-                icon={FileSpreadsheet}
-                title="No fee structures configured"
-                description="Click 'Add Fee' above to set up class-wise fee structures."
-              />
-            ) : (
-              <>
-                <div className="overflow-x-auto">
-                  <Table>
-                    <TableHeader>
-                      <TableRow>
-                        <TableHead>Fee ID</TableHead>
-                        <TableHead>Class</TableHead>
-                        <TableHead>Section</TableHead>
-                        <TableHead>Fee Name</TableHead>
-                        <TableHead>Fee Type</TableHead>
-                        <TableHead>Amount</TableHead>
-                        <TableHead>Due Date</TableHead>
-                        <TableHead>Status</TableHead>
-                        <TableHead className="text-right">Action</TableHead>
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      {structPageItems.map((s) => (
-                        <TableRow key={s.id}>
-                          <TableCell className="font-mono text-xs font-semibold text-navy-800">
-                            {s.id}
-                          </TableCell>
-                          <TableCell className="font-medium text-navy-900">
-                            Class {s.className}
-                          </TableCell>
-                          <TableCell>{s.section}</TableCell>
-                          <TableCell className="font-semibold text-navy-900">{s.feeName}</TableCell>
-                          <TableCell>
-                            <span className="inline-flex items-center rounded-md bg-navy-100/70 px-2 py-0.5 text-xs font-medium text-navy-800">
-                              {s.feeType}
-                            </span>
-                          </TableCell>
-                          <TableCell className="font-semibold text-navy-900">
-                            {formatCurrency(s.amount)}
-                          </TableCell>
-                          <TableCell className="text-xs text-slate-600">
-                            {formatDate(s.dueDate)}
-                          </TableCell>
-                          <TableCell>
-                            <StatusBadge status={s.status} />
-                          </TableCell>
-                          <TableCell className="text-right">
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              className="text-royal-600 hover:text-royal-700 h-8 gap-1 text-xs"
-                              onClick={() => setViewStructure(s)}
-                            >
-                              <Eye className="h-3.5 w-3.5" />
-                              View
-                            </Button>
-                          </TableCell>
-                        </TableRow>
-                      ))}
-                    </TableBody>
-                  </Table>
-                </div>
-                <Pagination
-                  page={structPage}
-                  pageCount={structPageCount}
-                  onPageChange={setStructPage}
-                  totalItems={structTotalItems}
-                  pageSize={structPageSize}
-                />
-              </>
-            )}
-          </Card>
+          <FeeStructuresTable />
         )}
       </div>
 

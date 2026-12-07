@@ -1,11 +1,14 @@
 import {
   createAdminFeeStructure,
+  getAdminFeeStructures,
+  updateAdminFeeStructure,
   getAdminFeeCollection,
   payAdminFee,
   getAdminFeeReceipt,
   getStudentFeeDetails,
   getAllFees,
   type CreateFeeStructurePayload,
+  type UpdateFeeStructurePayload,
   type FeeStructureData,
   type GetFeeCollectionParams,
   type StudentFeeDetailsData,
@@ -20,6 +23,7 @@ import { resolveAdminSchoolId } from "./teachers";
 
 export type {
   CreateFeeStructurePayload,
+  UpdateFeeStructurePayload,
   FeeStructureData,
   GetFeeCollectionParams,
   StudentFeeDetailsData,
@@ -47,6 +51,42 @@ export const feesService = {
         ? (res.data as any).data
         : (res.data as unknown as FeeStructureData);
     const message = res.data?.message || "Fee structure created successfully";
+    return { data, message };
+  },
+
+  /**
+   * API: Get all fee structures
+   * GET /api/admin/fees/structure
+   */
+  async getFeeStructures(): Promise<FeeStructureData[]> {
+    const res = await getAdminFeeStructures();
+    if (res.data && (res.data as any).success === false) {
+      throw new Error(res.data.message || "Failed to fetch fee structures");
+    }
+    const data =
+      res.data && (res.data as any).data !== undefined
+        ? (res.data as any).data
+        : (res.data as unknown as FeeStructureData[]);
+    return Array.isArray(data) ? data : [];
+  },
+
+  /**
+   * API: Update fee structure by feeId
+   * PUT /api/admin/fees/structure/{feeId}
+   */
+  async updateFeeStructure(
+    feeId: string,
+    payload: UpdateFeeStructurePayload
+  ): Promise<{ data: FeeStructureData; message: string }> {
+    const res = await updateAdminFeeStructure(feeId, payload);
+    if (res.data && (res.data as any).success === false) {
+      throw new Error(res.data.message || "Failed to update fee structure");
+    }
+    const data =
+      res.data && (res.data as any).data !== undefined
+        ? (res.data as any).data
+        : (res.data as unknown as FeeStructureData);
+    const message = res.data?.message || "Fee structure updated successfully";
     return { data, message };
   },
 
