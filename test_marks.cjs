@@ -1,47 +1,39 @@
 const axios = require('axios');
 
+const API_BASE_URL = (process.env.VITE_API_BASE_URL || 'http://localhost:8080/api').replace(/;+$/, '');
+const ADMIN_EMAIL = process.env.TEST_ADMIN_EMAIL || '';
+const ADMIN_PASSWORD = process.env.TEST_ADMIN_PASSWORD || '';
+
 async function test() {
+  if (!ADMIN_EMAIL || !ADMIN_PASSWORD) {
+    console.error('Set TEST_ADMIN_EMAIL and TEST_ADMIN_PASSWORD environment variables before running.');
+    process.exit(1);
+  }
   try {
-    const res = await axios.post('https://shakita-unlacquered-nakita.ngrok-free.dev/api/auth/login', {
-      email: 'admin@abcschool.com',
-      password: 'Admin@123'
-    }, {
-      headers: { 'ngrok-skip-browser-warning': 'true' }
+    const res = await axios.post(`${API_BASE_URL}/auth/login`, {
+      email: ADMIN_EMAIL,
+      password: ADMIN_PASSWORD
     });
-    console.log('Login success:', JSON.stringify(res.data, null, 2));
     const token = res.data.data.token;
     const schoolId = res.data.data.schoolId;
 
-    // Now test class results
-    const classResultsRes = await axios.get(`https://shakita-unlacquered-nakita.ngrok-free.dev/api/admin/marks/class-results`, {
+    const classResultsRes = await axios.get(`${API_BASE_URL}/admin/marks/class-results`, {
       params: { schoolId, className: '6-B', examName: 'First Term Examination' },
-      headers: {
-        'Authorization': `Bearer ${token}`,
-        'ngrok-skip-browser-warning': 'true'
-      }
+      headers: { Authorization: `Bearer ${token}` }
     });
-    console.log('Class results success:', JSON.stringify(classResultsRes.data, null, 2));
+    console.log('Class results count:', classResultsRes.data.data?.length ?? 0);
 
-    // Test student marks
-    const studentMarksRes = await axios.get(`https://shakita-unlacquered-nakita.ngrok-free.dev/api/admin/marks/student/STU000004`, {
+    const studentMarksRes = await axios.get(`${API_BASE_URL}/admin/marks/student/STU000004`, {
       params: { schoolId },
-      headers: {
-        'Authorization': `Bearer ${token}`,
-        'ngrok-skip-browser-warning': 'true'
-      }
+      headers: { Authorization: `Bearer ${token}` }
     });
-    console.log('Student marks success:', JSON.stringify(studentMarksRes.data, null, 2));
+    console.log('Student marks fetched:', Boolean(studentMarksRes.data.success));
 
-    // Test marksheet
-    const marksheetRes = await axios.get(`https://shakita-unlacquered-nakita.ngrok-free.dev/api/admin/marks/student/STU000004/marksheet`, {
+    const marksheetRes = await axios.get(`${API_BASE_URL}/admin/marks/student/STU000004/marksheet`, {
       params: { schoolId },
-      headers: {
-        'Authorization': `Bearer ${token}`,
-        'ngrok-skip-browser-warning': 'true'
-      }
+      headers: { Authorization: `Bearer ${token}` }
     });
-    console.log('Marksheet success:', JSON.stringify(marksheetRes.data, null, 2));
-
+    console.log('Marksheet fetched:', Boolean(marksheetRes.data.success));
   } catch (err) {
     console.error('Error status:', err.response?.status);
     console.error('Error data:', err.response?.data || err.message);

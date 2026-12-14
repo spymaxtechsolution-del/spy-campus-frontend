@@ -490,6 +490,7 @@ export function Header({ onMenuClick, title }: { onMenuClick: () => void; title:
               id="header-search-input"
               ref={desktopInputRef}
               type="text"
+              aria-label={getPlaceholder(user.role)}
               value={query}
               onChange={(e) => {
                 setQuery(e.target.value);
@@ -624,7 +625,10 @@ export function Header({ onMenuClick, title }: { onMenuClick: () => void; title:
 
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <button className="flex items-center gap-2 rounded-lg py-1 pl-1 pr-2 hover:bg-navy-50">
+            <button
+              aria-label="Open user account menu"
+              className="flex items-center gap-2 rounded-lg py-1 pl-1 pr-2 hover:bg-navy-50"
+            >
               <Avatar className="h-8 w-8">
                 <AvatarImage
                   src={
@@ -685,6 +689,7 @@ export function Header({ onMenuClick, title }: { onMenuClick: () => void; title:
               <input
                 ref={mobileInputRef}
                 type="text"
+                aria-label={getPlaceholder(user.role)}
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 onKeyDown={handleKeyDown}

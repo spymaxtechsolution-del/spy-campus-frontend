@@ -262,7 +262,7 @@ export default function TeacherHomeworkPage() {
           <div className="flex flex-wrap items-center gap-2">
             {classes.length > 0 && (
               <Select value={selectedClassFilter} onValueChange={setSelectedClassFilter}>
-                <SelectTrigger className="w-[170px] h-9 text-xs font-semibold bg-white border-navy-200">
+                <SelectTrigger className="w-full sm:w-[170px] h-9 text-xs font-semibold bg-white border-navy-200">
                   <SelectValue placeholder="All Classes" />
                 </SelectTrigger>
                 <SelectContent>
@@ -398,7 +398,7 @@ export default function TeacherHomeworkPage() {
             <DialogDescription>Assign homework and practice tasks for the selected class.</DialogDescription>
           </DialogHeader>
           <div className="space-y-4">
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <FormField label="Class" htmlFor="hw-class" required>
                 <Select
                   value={form.classId}
@@ -492,7 +492,7 @@ export default function TeacherHomeworkPage() {
                 className="flex w-full rounded-lg border border-navy-200 bg-white px-3.5 py-2 text-sm text-navy-900 placeholder:text-slate-400 shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy-400"
               />
             </FormField>
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <FormField label="Due Date" htmlFor="hw-due" required>
                 <Input id="hw-due" type="date" value={form.dueDate} onChange={(e) => setForm({ ...form, dueDate: e.target.value })} />
               </FormField>

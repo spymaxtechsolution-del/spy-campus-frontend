@@ -2055,12 +2055,12 @@ export default function SalaryPage() {
 
                 {/* Earnings & Deductions Breakdown Table */}
                 <div className="overflow-hidden rounded-lg border border-navy-200 text-xs">
-                  <div className="grid grid-cols-2 divide-x divide-navy-200 bg-navy-100/80 font-bold text-navy-900">
+                  <div className="hidden sm:grid sm:grid-cols-2 divide-x divide-navy-200 bg-navy-100/80 font-bold text-navy-900">
                     <div className="p-2.5">Earnings &amp; Allowances</div>
                     <div className="p-2.5">Statutory Deductions</div>
                   </div>
 
-                  <div className="grid grid-cols-2 divide-x divide-navy-200">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-navy-200">
                     {/* Left: Earnings */}
                     <div className="p-3 space-y-2 bg-white">
                       <div className="flex justify-between">

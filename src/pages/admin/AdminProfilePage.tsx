@@ -282,9 +282,9 @@ export default function AdminProfilePage() {
                   {schoolCode}
                 </span>
               </div>
-              <div className="flex items-center justify-between border-b border-navy-50 pb-2.5">
-                <span className="text-xs text-slate-500 font-medium">Campus Address:</span>
-                <span className="font-medium text-navy-900 text-right max-w-[240px] text-xs">
+              <div className="flex items-start justify-between gap-3 border-b border-navy-50 pb-2.5">
+                <span className="text-xs text-slate-500 font-medium shrink-0">Campus Address:</span>
+                <span className="font-medium text-navy-900 text-right max-w-[240px] min-w-0 break-words text-xs">
                   {address}
                 </span>
               </div>

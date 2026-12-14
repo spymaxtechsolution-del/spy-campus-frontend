@@ -95,6 +95,7 @@ export function ForgotPasswordFlow({
   const [submitting, setSubmitting] = React.useState<boolean>(false);
   const [resending, setResending] = React.useState<boolean>(false);
   const [cooldownSeconds, setCooldownSeconds] = React.useState<number>(0);
+  const [honeypot, setHoneypot] = React.useState<string>("");
   const [error, setError] = React.useState<string | null>(null);
   const [infoMessage, setInfoMessage] = React.useState<string | null>(null);
 
@@ -151,6 +152,7 @@ export function ForgotPasswordFlow({
   async function handleRequestOtp(e: React.FormEvent) {
     e.preventDefault();
     if (submitting || cooldownSeconds > 0) return;
+    if (honeypot.trim().length > 0) return;
 
     const cleanEmail = email.trim();
     const cleanSchoolId = schoolId.trim();
@@ -394,14 +396,14 @@ export function ForgotPasswordFlow({
         Back to Login
       </button>
 
-      <h2 className="font-display text-2xl font-bold text-navy-900">
+      <h1 className="font-display text-2xl font-bold text-navy-900">
         {step === "request"
           ? "Forgot Password"
           : step === "verify"
           ? "Verify OTP"
           : "Reset Password"}
-      </h2>
-      <p className="mt-1 text-sm text-slate-500">
+      </h1>
+      <p className="mt-1 text-sm text-slate-600">
         {step === "request"
           ? "Enter your account role, email, and School ID to receive a 6-digit OTP."
           : step === "verify"
@@ -410,7 +412,7 @@ export function ForgotPasswordFlow({
       </p>
 
       {/* Step Progress Indicator */}
-      <div className="mt-5 grid grid-cols-3 gap-2">
+      <div className="mt-5 grid grid-cols-3 gap-1.5 sm:gap-2">
         {[
           { num: 1, label: "Request OTP" },
           { num: 2, label: "Verify OTP" },
@@ -422,7 +424,7 @@ export function ForgotPasswordFlow({
             <div
               key={item.num}
               className={cn(
-                "flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-[11px] font-semibold transition-colors",
+                "flex items-center justify-center sm:justify-start gap-1 rounded-lg border px-2 py-1.5 text-[10px] sm:gap-1.5 sm:px-2.5 sm:text-[11px] font-semibold transition-colors",
                 isCurrent
                   ? "border-royal-300 bg-royal-50 text-royal-700"
                   : isCompleted
@@ -451,6 +453,18 @@ export function ForgotPasswordFlow({
       {/* STEP 1: REQUEST OTP */}
       {step === "request" && (
         <form onSubmit={handleRequestOtp} className="mt-5 space-y-4">
+          <div className="sr-only" aria-hidden="true">
+            <label htmlFor="fp-website">Website</label>
+            <input
+              id="fp-website"
+              name="website"
+              type="text"
+              tabIndex={-1}
+              autoComplete="off"
+              value={honeypot}
+              onChange={(e) => setHoneypot(e.target.value)}
+            />
+          </div>
           <div className="space-y-1.5">
             <Label className="text-xs font-semibold uppercase tracking-wide text-slate-500">
               Select Role
@@ -691,11 +705,10 @@ export function ForgotPasswordFlow({
               <button
                 type="button"
                 onClick={() => setShowNewPassword((s) => !s)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-navy-600"
+                className="absolute right-1.5 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-md text-slate-600 hover:bg-navy-50 hover:text-navy-800"
                 aria-label={showNewPassword ? "Hide new password" : "Show new password"}
-                tabIndex={-1}
               >
-                {showNewPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                {showNewPassword ? <EyeOff className="h-4 w-4" aria-hidden="true" /> : <Eye className="h-4 w-4" aria-hidden="true" />}
               </button>
             </div>
           </div>
@@ -720,14 +733,13 @@ export function ForgotPasswordFlow({
               <button
                 type="button"
                 onClick={() => setShowConfirmPassword((s) => !s)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-navy-600"
+                className="absolute right-1.5 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-md text-slate-600 hover:bg-navy-50 hover:text-navy-800"
                 aria-label={showConfirmPassword ? "Hide confirm password" : "Show confirm password"}
-                tabIndex={-1}
               >
                 {showConfirmPassword ? (
-                  <EyeOff className="h-4 w-4" />
+                  <EyeOff className="h-4 w-4" aria-hidden="true" />
                 ) : (
-                  <Eye className="h-4 w-4" />
+                  <Eye className="h-4 w-4" aria-hidden="true" />
                 )}
               </button>
             </div>

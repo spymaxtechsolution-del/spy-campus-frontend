@@ -252,7 +252,7 @@ export default function StudentProfilePage() {
               <GraduationCap className="h-4 w-4 text-royal-600" /> Student Information
             </CardTitle>
           </CardHeader>
-          <CardContent className="grid grid-cols-2 gap-4 p-5 text-sm">
+          <CardContent className="grid grid-cols-1 gap-4 p-5 text-sm sm:grid-cols-2">
             <InfoItem label="Student Name" value={name} />
             <InfoItem label="Student ID" value={studentId} />
             <InfoItem label="Class & Section" value={classSection} />
@@ -269,12 +269,12 @@ export default function StudentProfilePage() {
               <User className="h-4 w-4 text-royal-600" /> Personal Information
             </CardTitle>
           </CardHeader>
-          <CardContent className="grid grid-cols-2 gap-4 p-5 text-sm">
+          <CardContent className="grid grid-cols-1 gap-4 p-5 text-sm sm:grid-cols-2">
             <InfoItem label="Date of Birth" value={dob} />
             <InfoItem label="Blood Group" value={bloodGroup} />
             <InfoItem label="Email Address" value={email} />
             <InfoItem label="Phone Number" value={phone} />
-            <div className="col-span-2">
+            <div className="sm:col-span-2">
               <InfoItem label="Residential Address" value={address} />
             </div>
           </CardContent>
@@ -287,12 +287,12 @@ export default function StudentProfilePage() {
               <Users className="h-4 w-4 text-royal-600" /> Parent Information
             </CardTitle>
           </CardHeader>
-          <CardContent className="grid grid-cols-2 gap-4 p-5 text-sm">
+          <CardContent className="grid grid-cols-1 gap-4 p-5 text-sm sm:grid-cols-2">
             <InfoItem label="Father's Name" value={fatherName} />
             <InfoItem label="Father's Mobile" value={fatherMobile} />
             <InfoItem label="Mother's Name" value={motherName} />
             <InfoItem label="Mother's Mobile" value={motherMobile} />
-            <div className="col-span-2">
+            <div className="sm:col-span-2">
               <InfoItem label="Parent Occupation" value={occupation} />
             </div>
           </CardContent>
@@ -305,10 +305,10 @@ export default function StudentProfilePage() {
               <Shield className="h-4 w-4 text-royal-600" /> Emergency Contact
             </CardTitle>
           </CardHeader>
-          <CardContent className="grid grid-cols-2 gap-4 p-5 text-sm">
+          <CardContent className="grid grid-cols-1 gap-4 p-5 text-sm sm:grid-cols-2">
             <InfoItem label="Contact Name" value={contactName} />
             <InfoItem label="Relationship" value={relationship} />
-            <div className="col-span-2">
+            <div className="sm:col-span-2">
               <InfoItem label="Contact Phone" value={contactPhone} />
             </div>
           </CardContent>

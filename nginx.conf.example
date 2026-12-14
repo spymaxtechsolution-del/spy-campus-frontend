@@ -1,11 +1,24 @@
 server {
     listen 80;
-    server_name your-domain.com;
+    server_name spycampus.com www.spycampus.com;
+    # Force HTTP to HTTPS redirect preserving routes and query parameters
+    return 301 https://spycampus.com$request_uri;
+}
+
+server {
+    listen 443 ssl http2;
+    server_name spycampus.com;
     root /var/www/spy-campus/dist;
     index index.html;
 
+    # Security headers (configure SSL certificates before enabling HSTS preload/subdomains)
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header X-Frame-Options "SAMEORIGIN" always;
+    add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+    add_header Strict-Transport-Security "max-age=31536000" always;
+
     # Static assets caching
-    location ~* \.(?:ico|css|js|gif|jpe?g|png|woff2?|eot|ttf|svg)$ {
+    location ~* \.(?:ico|css|js|gif|jpe?g|png|webp|woff2?|eot|ttf|svg)$ {
         expires 6M;
         access_log off;
         add_header Cache-Control "public, max-age=15552000, immutable";

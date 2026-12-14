@@ -3,6 +3,7 @@ import { Outlet, useLocation } from "react-router-dom";
 import type { Role } from "@/types";
 import { Sidebar } from "./Sidebar";
 import { Header } from "./Header";
+import { usePageMeta } from "@/hooks/usePageMeta";
 
 const TITLES: Record<string, string> = {
   "/admin": "Dashboard",
@@ -25,6 +26,7 @@ const TITLES: Record<string, string> = {
   "/admin/salary": "Salary Management",
   "/admin/parents": "Parents",
   "/admin/reports": "Reports",
+  "/admin/support-queries": "Support & Query",
   "/admin/settings": "Settings",
   "/admin/profile": "Profile",
   "/teacher": "Dashboard",
@@ -64,9 +66,10 @@ export function AppLayout({ role }: { role: Role }) {
     setSidebarOpen(false);
   }, [location.pathname]);
 
-  React.useEffect(() => {
-    document.title = `${currentTitle} | Spy Campus`;
-  }, [currentTitle]);
+  usePageMeta({
+    title: `${currentTitle} | Spy Campus`,
+    robots: "noindex, nofollow",
+  });
 
   return (
     <div className="flex min-h-screen bg-surface">

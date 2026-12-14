@@ -1,28 +1,24 @@
 const axios = require('axios');
 
+const API_BASE_URL = (process.env.VITE_API_BASE_URL || 'http://localhost:8080/api').replace(/;+$/, '');
+const TEACHER_EMAIL = process.env.TEST_TEACHER_EMAIL || '';
+const TEACHER_PASSWORD = process.env.TEST_TEACHER_PASSWORD || '';
+
 async function testTeacherLogin() {
+  if (!TEACHER_EMAIL || !TEACHER_PASSWORD) {
+    console.error('Set TEST_TEACHER_EMAIL and TEST_TEACHER_PASSWORD environment variables before running.');
+    process.exit(1);
+  }
   try {
-    // Try logging in with the teacher credentials from the database: manirul@gmail.com
-    // What is the password? Let's test common passwords
-    const passwords = ['Admin@123', 'teacher123', 'Teacher@123', 'Password@123', '123456'];
-    for (const pw of passwords) {
-      try {
-        const res = await axios.post('https://shakita-unlacquered-nakita.ngrok-free.dev/api/teacher/auth/login', {
-          email: 'manirul@gmail.com',
-          password: pw,
-          role: 'TEACHER'
-        }, {
-          headers: { 'ngrok-skip-browser-warning': 'true' }
-        });
-        console.log(`Success with password: ${pw}!`, res.data);
-        return res.data.data.token;
-      } catch (e) {
-        // try next
-      }
-    }
-    console.log('None of the common passwords matched for manirul@gmail.com');
+    const res = await axios.post(`${API_BASE_URL}/teacher/auth/login`, {
+      email: TEACHER_EMAIL,
+      password: TEACHER_PASSWORD,
+      role: 'TEACHER'
+    });
+    console.log('Teacher login status:', res.data?.success);
+    return res.data?.data?.token;
   } catch (err) {
-    console.error('Error:', err.message);
+    console.error('Error:', err.response?.data?.message || err.message);
   }
 }
 

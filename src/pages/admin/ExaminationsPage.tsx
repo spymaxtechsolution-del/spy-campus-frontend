@@ -370,9 +370,9 @@ export default function ExaminationsPage() {
             placeholder="Search by exam, subject, room, or teacher…"
             className="sm:max-w-sm"
           />
-          <div className="flex items-center gap-2">
+          <div className="flex w-full items-center gap-2 sm:w-auto">
             <Select value={classFilter} onValueChange={setClassFilter}>
-              <SelectTrigger className="w-44">
+              <SelectTrigger className="w-full sm:w-44">
                 <SelectValue placeholder="All Classes" />
               </SelectTrigger>
               <SelectContent>

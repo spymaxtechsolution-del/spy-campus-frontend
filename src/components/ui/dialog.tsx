@@ -72,7 +72,7 @@ const DialogDescription = React.forwardRef<
 DialogDescription.displayName = DialogPrimitive.Description.displayName;
 
 const DialogFooter = ({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) => (
-  <div className={cn("mt-6 flex items-center justify-end gap-2", className)} {...props} />
+  <div className={cn("mt-6 flex flex-wrap items-center justify-end gap-2", className)} {...props} />
 );
 
 export {

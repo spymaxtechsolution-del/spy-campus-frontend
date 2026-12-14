@@ -207,7 +207,7 @@ export default function StudentProfilePage() {
           <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
             <Card>
               <CardHeader><CardTitle>Parent Information</CardTitle></CardHeader>
-              <CardContent className="grid grid-cols-2 gap-4 text-sm">
+              <CardContent className="grid grid-cols-1 gap-4 text-sm sm:grid-cols-2">
                 <InfoRow label="Father's Name" value={student.fatherName || "—"} />
                 <InfoRow label="Mother's Name" value={student.motherName || "—"} />
                 <InfoRow label="Father's Mobile" value={student.fatherMobile || "—"} />
@@ -218,7 +218,7 @@ export default function StudentProfilePage() {
             </Card>
             <Card>
               <CardHeader><CardTitle>Address &amp; Emergency Contact</CardTitle></CardHeader>
-              <CardContent className="grid grid-cols-2 gap-4 text-sm">
+              <CardContent className="grid grid-cols-1 gap-4 text-sm sm:grid-cols-2">
                 <InfoRow label="Address" value={student.address || "—"} full />
                 <InfoRow label="Emergency Contact" value={student.contactName || "—"} />
                 <InfoRow label="Relationship" value={student.relationship || "—"} />
@@ -359,7 +359,7 @@ export default function StudentProfilePage() {
 
 function InfoRow({ label, value, full }: { label: string; value: string; full?: boolean }) {
   return (
-    <div className={full ? "col-span-2" : ""}>
+    <div className={full ? "sm:col-span-2" : ""}>
       <p className="flex items-center gap-1 text-xs font-semibold uppercase tracking-wide text-slate-400">
         <Hash className="h-3 w-3" /> {label}
       </p>

@@ -21,7 +21,7 @@ export function PageHeader({
         <h2 className="font-display text-xl font-bold text-navy-900 sm:text-2xl">{title}</h2>
         {description && <p className="mt-1 text-sm text-slate-500">{description}</p>}
       </div>
-      {action && <div className="flex shrink-0 items-center gap-2">{action}</div>}
+      {action && <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto sm:shrink-0 sm:justify-end">{action}</div>}
     </div>
   );
 }

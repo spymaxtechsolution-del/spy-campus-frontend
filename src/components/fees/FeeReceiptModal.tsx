@@ -672,18 +672,17 @@ export function FeeReceiptModal({
 
             <div className="relative z-10">
               {/* Header with School Details */}
-              <div className="relative border-b-2 border-navy-800 pb-4 min-h-[3.8cm]">
+              <div className="flex flex-col items-center gap-3 border-b-2 border-navy-800 pb-4 sm:relative sm:block sm:min-h-[3.8cm]">
                 {schoolLogoUrl && (
-                  <div className="absolute left-0 top-0">
+                  <div className="sm:absolute sm:left-0 sm:top-0">
                     <img
                       src={schoolLogoUrl}
                       alt="School Logo"
-                      className="object-contain rounded"
-                      style={{ width: "3.5cm", height: "3.5cm" }}
+                      className="h-20 w-20 sm:h-[3.5cm] sm:w-[3.5cm] object-contain rounded"
                     />
                   </div>
                 )}
-                <div className={`text-center ${schoolLogoUrl ? "px-14 sm:px-[3.8cm]" : ""}`}>
+                <div className={`text-center ${schoolLogoUrl ? "sm:px-[3.8cm]" : ""}`}>
                   <div className="flex items-center justify-center gap-2 text-royal-800 mb-1">
                     {!schoolLogoUrl && (
                       <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-navy-900 text-gold-400">
@@ -841,7 +840,7 @@ export function FeeReceiptModal({
             </div>
 
             {/* Total Summary Callout */}
-            <div className="mt-4 rounded-lg bg-navy-900 p-3.5 text-white flex items-center justify-between text-xs">
+            <div className="mt-4 rounded-lg bg-navy-900 p-3.5 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
               <div>
                 <span className="text-[10px] uppercase text-slate-400 block font-semibold">
                   Amount Paid

@@ -1087,10 +1087,10 @@ export default function ReminderMailPage() {
               />
             </div>
 
-            <div className="flex items-center gap-2">
-              <Filter className="h-3.5 w-3.5 text-slate-400" />
+            <div className="flex w-full items-center gap-2 sm:w-auto">
+              <Filter className="h-3.5 w-3.5 shrink-0 text-slate-400" />
               <Select value={historyStatusFilter} onValueChange={setHistoryStatusFilter}>
-                <SelectTrigger className="h-9 w-36 text-xs font-semibold">
+                <SelectTrigger className="h-9 w-full sm:w-36 text-xs font-semibold">
                   <SelectValue placeholder="Status Filter" />
                 </SelectTrigger>
                 <SelectContent>
@@ -1347,7 +1347,7 @@ export default function ReminderMailPage() {
 
           {selectedErrorItem && (
             <div className="space-y-3 py-2 text-xs">
-              <div className="grid grid-cols-2 gap-2 p-3 rounded-lg border border-navy-100 bg-slate-50/80">
+              <div className="grid grid-cols-1 gap-2 rounded-lg border border-navy-100 bg-slate-50/80 p-3 sm:grid-cols-2">
                 <div>
                   <span className="text-[10px] uppercase font-bold text-slate-400 block">Student</span>
                   <span className="font-bold text-navy-900 capitalize">{selectedErrorItem.studentName}</span>

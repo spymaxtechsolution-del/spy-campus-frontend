@@ -2,6 +2,8 @@ import * as React from "react";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { AuthProvider, useAuth } from "@/context/AuthContext";
 import { ToastProvider } from "@/components/ui/toast";
+import { CookieConsentProvider } from "@/context/CookieConsentContext";
+import { CookieConsentBanner } from "@/components/shared/CookieConsentBanner";
 import { ProtectedRoute } from "@/components/shared/ProtectedRoute";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { TeacherStudentsProvider } from "@/context/TeacherStudentsContext";
@@ -9,6 +11,7 @@ import { RouteLoading } from "@/components/shared/RouteLoading";
 
 // Public pages
 const LoginPage = React.lazy(() => import("@/pages/auth/LoginPage"));
+const PrivacyPolicyPage = React.lazy(() => import("@/pages/PrivacyPolicyPage"));
 const NotFoundPage = React.lazy(() => import("@/pages/NotFoundPage"));
 
 // Admin pages
@@ -56,7 +59,7 @@ const StudentProfilePage = React.lazy(() => import("@/pages/student/StudentProfi
 
 function RootRedirect() {
   const { user, loading } = useAuth();
-  if (loading) return null;
+  if (loading) return <RouteLoading />;
   if (!user) return <Navigate to="/login" replace />;
   return <Navigate to={`/${user.role}`} replace />;
 }
@@ -67,6 +70,7 @@ function AppRoutes() {
       <Routes>
         <Route path="/" element={<RootRedirect />} />
         <Route path="/login" element={<LoginPage />} />
+        <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
         <Route path="/fees" element={<Navigate to="/admin/fees" replace />} />
         <Route path="/fees/add" element={<Navigate to="/admin/fees/add" replace />} />
         <Route path="/fees/collection" element={<Navigate to="/admin/fees/collection" replace />} />
@@ -146,11 +150,14 @@ function AppRoutes() {
 export default function App() {
   return (
     <BrowserRouter>
-      <ToastProvider>
-        <AuthProvider>
-          <AppRoutes />
-        </AuthProvider>
-      </ToastProvider>
+      <CookieConsentProvider>
+        <ToastProvider>
+          <AuthProvider>
+            <AppRoutes />
+            <CookieConsentBanner />
+          </AuthProvider>
+        </ToastProvider>
+      </CookieConsentProvider>
     </BrowserRouter>
   );
 }

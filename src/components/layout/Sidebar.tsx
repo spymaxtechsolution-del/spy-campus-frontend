@@ -7,7 +7,7 @@ import {
 import { cn } from "@/lib/utils";
 import type { Role } from "@/types";
 import { useSchoolBranding } from "@/hooks/useSchoolBranding";
-import spyCampusLogo from "@/assets/spy-campus-logo.jpg";
+import spyCampusLogo from "@/assets/spy-campus-logo-sm.png";
 
 interface NavItem {
   label: string;
@@ -98,6 +98,10 @@ export function Sidebar({
               <img
                 src={displayLogo}
                 alt={`${displayName} Logo`}
+                width={36}
+                height={36}
+                loading="lazy"
+                decoding="async"
                 className="h-full w-full object-contain rounded"
                 onError={(e) => {
                   (e.currentTarget as HTMLImageElement).src = spyCampusLogo;

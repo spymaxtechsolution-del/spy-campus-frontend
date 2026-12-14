@@ -42,6 +42,10 @@ export default function SettingsPage() {
                     <img
                       src={logoUrl}
                       alt="School Logo"
+                      width={56}
+                      height={56}
+                      loading="lazy"
+                      decoding="async"
                       className="h-14 w-14 rounded-lg object-contain bg-white border border-navy-200 p-1 shadow-xs"
                     />
                   ) : (

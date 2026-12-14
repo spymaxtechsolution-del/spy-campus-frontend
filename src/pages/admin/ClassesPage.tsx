@@ -545,27 +545,27 @@ export default function ClassesPage() {
             <Card className="border-navy-200 bg-gradient-to-br from-white to-navy-50/30 shadow-sm">
               <CardContent className="space-y-4 p-5">
                 {/* Header Badge */}
-                <div className="flex items-center justify-between border-b border-navy-100 pb-3">
-                  <div className="flex items-center gap-3">
-                    <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-navy-900 text-gold-400">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-navy-100 pb-3">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-navy-900 text-gold-400">
                       <School className="h-6 w-6" />
                     </div>
-                    <div>
-                      <h3 className="font-display text-lg font-bold text-navy-900">
+                    <div className="min-w-0">
+                      <h3 className="font-display text-lg font-bold text-navy-900 truncate">
                         Class {viewClass.className} - {viewClass.section}
                       </h3>
-                      <p className="text-xs font-mono text-royal-700 font-semibold">
+                      <p className="text-xs font-mono text-royal-700 font-semibold truncate">
                         Class ID: {viewClass.classId}
                       </p>
                     </div>
                   </div>
-                  <Badge variant="outline" className="font-mono text-xs">
+                  <Badge variant="outline" className="font-mono text-xs shrink-0">
                     {viewClass.schoolId}
                   </Badge>
                 </div>
 
                 {/* Details Grid */}
-                <div className="grid grid-cols-2 gap-3 text-xs">
+                <div className="grid grid-cols-1 gap-3 text-xs sm:grid-cols-2">
                   <div className="rounded-lg border border-navy-100 bg-white p-3 shadow-2xs">
                     <span className="text-slate-500 block mb-1 font-medium">Class Name</span>
                     <p className="text-base font-bold text-navy-900">Class {viewClass.className}</p>

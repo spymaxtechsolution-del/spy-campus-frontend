@@ -509,39 +509,41 @@ export function StudentMarksheetModal({
 
               <div className="relative z-10 space-y-4">
                 {/* Header */}
-                <div className="relative border-b-2 border-navy-900 pb-3 min-h-[4.8cm]">
-                  {/* Top-Left: School Logo */}
-                  {adminLogoUrl && (
-                    <div className="absolute left-0 top-0">
-                      <img
-                        src={adminLogoUrl}
-                        alt="School Logo"
-                        className="object-contain rounded"
-                        style={{ width: "3.5cm", height: "3.5cm" }}
-                      />
-                    </div>
-                  )}
+                <div className="border-b-2 border-navy-900 pb-3 sm:relative sm:min-h-[4.8cm]">
+                  {(adminLogoUrl || studentPhotoUrl) && (
+                    <div className="mb-3 flex items-center justify-center gap-4 sm:mb-0">
+                      {/* Top-Left: School Logo */}
+                      {adminLogoUrl && (
+                        <div className="sm:absolute sm:left-0 sm:top-0">
+                          <img
+                            src={adminLogoUrl}
+                            alt="School Logo"
+                            className="h-20 w-20 sm:h-[3.5cm] sm:w-[3.5cm] object-contain rounded"
+                          />
+                        </div>
+                      )}
 
-                  {/* Top-Right: Student Photo */}
-                  {studentPhotoUrl && (
-                    <div className="absolute right-0 top-0">
-                      <img
-                        src={studentPhotoUrl}
-                        alt={data.studentName}
-                        className="object-cover rounded border border-navy-300 shadow-2xs"
-                        style={{ width: "3.5cm", height: "4.5cm" }}
-                      />
+                      {/* Top-Right: Student Photo */}
+                      {studentPhotoUrl && (
+                        <div className="sm:absolute sm:right-0 sm:top-0">
+                          <img
+                            src={studentPhotoUrl}
+                            alt={data.studentName}
+                            className="h-24 w-20 sm:h-[4.5cm] sm:w-[3.5cm] object-cover rounded border border-navy-300 shadow-2xs"
+                          />
+                        </div>
+                      )}
                     </div>
                   )}
 
                   <div
                     className={`text-center space-y-1 ${
                       adminLogoUrl && studentPhotoUrl
-                        ? "px-14 sm:px-[3.8cm]"
+                        ? "sm:px-[3.8cm]"
                         : adminLogoUrl
-                        ? "pl-14 sm:pl-[3.8cm]"
+                        ? "sm:pl-[3.8cm]"
                         : studentPhotoUrl
-                        ? "pr-14 sm:pr-[3.8cm]"
+                        ? "sm:pr-[3.8cm]"
                         : ""
                     }`}
                   >
@@ -628,8 +630,8 @@ export function StudentMarksheetModal({
               </div>
 
               {/* Subject Marks Table */}
-              <div className="overflow-hidden rounded-lg border border-navy-200">
-                <table className="w-full text-xs">
+              <div className="overflow-x-auto rounded-lg border border-navy-200">
+                <table className="w-full min-w-[520px] text-xs">
                   <thead className="bg-navy-100/80 font-bold text-navy-900 border-b border-navy-200">
                     <tr>
                       <th className="p-2 text-center w-12">S.No</th>

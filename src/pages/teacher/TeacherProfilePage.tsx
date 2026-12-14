@@ -224,14 +224,14 @@ export default function TeacherProfilePage() {
               <GraduationCap className="h-4 w-4 text-royal-600" /> Professional Information
             </CardTitle>
           </CardHeader>
-          <CardContent className="grid grid-cols-2 gap-4 p-5 text-sm">
+          <CardContent className="grid grid-cols-1 gap-4 p-5 text-sm sm:grid-cols-2">
             <InfoItem icon={User} label="Teacher Name" value={name} />
             <InfoItem icon={BadgeCheck} label="Teacher ID" value={teacherId} />
             <InfoItem icon={BookOpen} label="Subject" value={subject} />
             <InfoItem icon={School} label="Assigned Class" value={assignedClass} />
             <InfoItem icon={Award} label="Qualification" value={qualification} />
             <InfoItem icon={Briefcase} label="Experience" value={experienceYears} />
-            <div className="col-span-2">
+            <div className="sm:col-span-2">
               <InfoItem icon={Calendar} label="Joining Date" value={joiningDate} />
             </div>
           </CardContent>
@@ -244,15 +244,15 @@ export default function TeacherProfilePage() {
               <User className="h-4 w-4 text-royal-600" /> Personal & Institutional Information
             </CardTitle>
           </CardHeader>
-          <CardContent className="grid grid-cols-2 gap-4 p-5 text-sm">
+          <CardContent className="grid grid-cols-1 gap-4 p-5 text-sm sm:grid-cols-2">
             <InfoItem icon={School} label="School Name" value={schoolName} />
             <InfoItem icon={Building2} label="School ID" value={schoolIdDisplay} />
             <InfoItem icon={Calendar} label="Date of Birth" value={dob} />
             <InfoItem icon={Mail} label="Email Address" value={email} />
-            <div className="col-span-2">
+            <div className="sm:col-span-2">
               <InfoItem icon={Phone} label="Phone Number" value={phone} />
             </div>
-            <div className="col-span-2">
+            <div className="sm:col-span-2">
               <InfoItem icon={MapPin} label="Residential Address" value={address} />
             </div>
           </CardContent>

@@ -117,7 +117,7 @@ export default function MyStudentsPage() {
                 </DialogDescription>
               </DialogHeader>
 
-              <div className="grid grid-cols-2 gap-4 text-sm">
+              <div className="grid grid-cols-1 gap-4 text-sm sm:grid-cols-2">
                 <div>
                   <p className="text-xs uppercase text-slate-400">Date of Birth</p>
                   <p className="font-medium text-navy-900">{viewStudent.dateOfBirth ? formatDate(viewStudent.dateOfBirth) : "—"}</p>

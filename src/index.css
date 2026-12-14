@@ -68,6 +68,19 @@
     font-family: var(--font-sans);
     background-color: var(--color-surface);
     color: #1c2333;
+    overflow-x: clip;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-royal-600);
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
   }
   ::selection {
     background: var(--color-gold-200);
