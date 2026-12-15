@@ -1,0 +1,22 @@
+# Spy Campus
+
+> Spy Campus is a cloud-based School Management ERP web platform (https://spycampus.in / https://www.spycampus.in) by Spy Max Tech Solution for school administrators, teachers, and students.
+
+## Overview
+Spy Campus centralizes school operations into three dedicated role-based portals:
+- **Admin Portal**: Student admissions & profiles, teacher management, class & section management, daily attendance analytics, fee structures, fee collection & PDF receipts, automated fee reminder emails, homework monitoring, examination scheduling, marks & report cards, notice board, employee directory, salary/payroll slips, parent directory, PDF/Excel reports, and institutional support queries.
+- **Teacher Portal**: Assigned class roster, daily student attendance marking, marks entry & updates, homework assignment creation, exam timetable, and school notices.
+- **Student Portal**: Attendance overview, pending/completed homework tracker, published exam results & marksheets, fee payment status & receipts, exam timetable, and school circulars.
+
+## Public Pages
+- [Home & Portal Sign In](https://spycampus.in/): Official Spy Campus entry page for Administrators, Teachers, and Students.
+- [Privacy Policy](https://spycampus.in/privacy-policy): Data protection, student/staff record handling, cookies, and privacy rights.
+- [XML Sitemap](https://spycampus.in/sitemap.xml): Canonical list of indexable public URLs.
+
+## Private / Authenticated Routes
+The `/admin/`, `/teacher/`, `/student/`, and `/api/` routes are restricted by Bearer JWT authentication and are excluded from public search indexing.
+
+## Official Support Contact
+- Phone / WhatsApp: +91-8002003248
+- Email: spymaxtechsolution@gmail.com
+- Website: https://spycampus.in (also accessible via https://www.spycampus.in)

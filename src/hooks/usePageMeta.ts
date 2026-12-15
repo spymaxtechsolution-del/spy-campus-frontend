@@ -1,6 +1,6 @@
 import * as React from "react";
 
-const PRODUCTION_ORIGIN = "https://spycampus.com";
+const PRODUCTION_ORIGIN = "https://spycampus.in";
 
 export interface PageMetaOptions {
   title: string;
@@ -42,6 +42,7 @@ export function usePageMeta({
   React.useEffect(() => {
     document.title = title;
     upsertMetaTag("name", "robots", robots);
+    upsertMetaTag("name", "googlebot", robots);
     upsertMetaTag("property", "og:title", title);
     upsertMetaTag("name", "twitter:title", title);
 

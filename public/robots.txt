@@ -1,12 +1,13 @@
-# Robots.txt for Spy Campus ERP
+# Robots.txt for Spy Campus ERP (https://spycampus.in)
 User-agent: *
 Allow: /
+Allow: /login
 Allow: /privacy-policy
-Disallow: /login
+Allow: /llms.txt
 Disallow: /admin/
 Disallow: /teacher/
 Disallow: /student/
 Disallow: /super-admin/
 Disallow: /api/
 
-Sitemap: https://spycampus.com/sitemap.xml
+Sitemap: https://spycampus.in/sitemap.xml

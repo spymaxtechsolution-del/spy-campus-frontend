@@ -2,16 +2,22 @@
   command = "npm run build"
   publish = "dist"
 
-# Force HTTP -> HTTPS on custom domains (preserving path and query parameters)
+# Force HTTP -> HTTPS and canonicalize www.spycampus.in -> spycampus.in
 [[redirects]]
-  from = "http://spycampus.com/*"
-  to = "https://spycampus.com/:splat"
+  from = "http://spycampus.in/*"
+  to = "https://spycampus.in/:splat"
   status = 301
   force = true
 
 [[redirects]]
-  from = "http://www.spycampus.com/*"
-  to = "https://spycampus.com/:splat"
+  from = "http://www.spycampus.in/*"
+  to = "https://spycampus.in/:splat"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://www.spycampus.in/*"
+  to = "https://spycampus.in/:splat"
   status = 301
   force = true
 
@@ -35,7 +41,6 @@
     X-Content-Type-Options = "nosniff"
     Referrer-Policy = "strict-origin-when-cross-origin"
     Permissions-Policy = "camera=(), microphone=(), geolocation=()"
-    # Enable Strict-Transport-Security once HTTPS and all subdomains are verified:
     Strict-Transport-Security = "max-age=31536000"
 
 # Long-term caching for hashed Vite build assets

@@ -45,8 +45,8 @@ export default function LoginPage() {
       : "Spy Campus | Smart School Management System",
     description:
       "Manage school administration, students, teachers, attendance, fees, examinations and communication with Spy Campus School ERP.",
-    canonicalPath: "/login",
-    robots: "noindex, nofollow",
+    canonicalPath: "/",
+    robots: showForgotPassword ? "noindex, nofollow" : "index, follow",
   });
 
   async function handleSubmit(e: React.FormEvent) {
